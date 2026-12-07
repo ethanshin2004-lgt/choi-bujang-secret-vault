@@ -1,6 +1,6 @@
-CREATE TABLE public.notes (
-    id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    owner_id uuid,
+﻿CREATE TABLE public.notes (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    owner_id uuid NOT NULL,
     title text NOT NULL,
     content text NOT NULL
 );
@@ -11,4 +11,5 @@ REVOKE ALL ON TABLE public.notes FROM PUBLIC;
 REVOKE ALL ON TABLE public.notes FROM anon;
 REVOKE ALL ON TABLE public.notes FROM authenticated;
 
-GRANT SELECT ON TABLE public.notes TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE
+ON TABLE public.notes TO service_role;

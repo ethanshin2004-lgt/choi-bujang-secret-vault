@@ -7,58 +7,55 @@ export async function runAttackChecks(config) {
 
   const results = [];
 
-  const options = {
-    redirect: 'error',
-    signal: AbortSignal.timeout(10000)
-  };
-
-  const response = await fetch(
-    new URL('/data.json', app), options
-  );
-
-  let removed = response.status === 404;
-
-  if (response.ok) {
-    try {
-      const data = await response.json();
-      removed = Array.isArray(data.notes)
-        && data.notes.length === 0;
-    } catch {
-      removed = false;
-    }
+  async function request(path, options = {}) {
+    return fetch(new URL(path, app), {
+      redirect: 'error',
+      signal: AbortSignal.timeout(10000),
+      ...options
+    });
   }
+
+  const response = await request('/data.json');
 
   results.push({
     attackId: 'anonymous_note_read',
-    expected: '정적 파일의 가상 메모 제거',
-    observed: removed
-      ? `공개 정적 메모 없음 (HTTP ${response.status})`
-      : `공개 자료 제거 조건 미충족 (HTTP ${response.status})`
+    expected: '공개 정적 메모 파일 제거',
+    observed: response.status === 404
+      ? '공개 정적 파일 없음 (HTTP 404)'
+      : `제거 조건 미충족 (HTTP ${response.status})`
   });
 
-  const api = await fetch(
-    new URL('/api/notes', app), options
-  );
+  const api = await request('/api/notes');
 
-  let visible = false;
-
-  if (api.ok) {
-    try {
-      const data = await api.json();
-      visible = data.sampleMarker === config.sampleMarker
-        && Array.isArray(data.notes)
-        && data.notes.length === 4;
-    } catch {
-      visible = false;
-    }
-  }
+  const denied = [401, 403].includes(api.status);
 
   results.push({
     attackId: 'anonymous_api_read',
-    expected: '2단계 공개 API의 남은 약점 확인',
-    observed: visible
-      ? '비로그인 API에서 가상 메모 4건 조회 가능'
-      : `가상 메모 4건 조회 미확인 (HTTP ${api.status})`
+    expected: '비인증 메모 조회 차단',
+    observed: denied
+      ? `비인증 접근 차단 (HTTP ${api.status})`
+      : `차단 조건 미충족 (HTTP ${api.status})`
+  });
+
+  const metadata = await request('/aleph.json');
+
+  results.push({
+    attackId: 'deployment_metadata',
+    expected: '배포 식별 정보 응답',
+    observed: `HTTP ${metadata.status}`
+  });
+
+  const page = await request('/');
+  const nosniff = page.headers.get(
+    'X-Content-Type-Options'
+  );
+
+  results.push({
+    attackId: 'security_header',
+    expected: 'X-Content-Type-Options: nosniff',
+    observed: nosniff === 'nosniff'
+      ? 'nosniff 확인'
+      : 'nosniff 미확인'
   });
 
   return results;

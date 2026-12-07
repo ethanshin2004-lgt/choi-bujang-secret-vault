@@ -38,7 +38,7 @@
 
 ### 남아 있는 보안 약점
 
-현재 /api/notes에는 로그인 인증이 적용되지 않았다. 따라서 누구나 서버 API를 호출하여 가상 메모를 조회할 수 있다. 실제 개인정보는 저장하지 않으며, 접근 통제는 다음 단계에서 구현한다.
+2단계 당시 /api/notes에는 로그인 인증이 적용되지 않았다. 따라서 누구나 서버 API를 호출하여 가상 메모를 조회할 수 있다. 실제 개인정보는 저장하지 않으며, 접근 통제는 다음 단계에서 구현한다.
 
 이전 공개 Git 커밋과 과거 배포에는 기존 가상 메모가 남아 있을 수 있다. 최신 파일에서 메모를 제거하더라도 과거 노출까지 해소된 것은 아니다.
 
@@ -58,4 +58,85 @@ npm run build -- --local
 
 ### 검증 결과
 
-실제 배포 및 최종 검증은 아직 진행하지 않았다.
+2단계 Vercel 배포 및 자체 검증을 완료했다. /data.json 404, /aleph.json 응답, 가상 메모 4건 조회 및 nosniff 헤더를 확인했다.
+
+## 3단계 — 진짜 로그인을 붙입니다
+
+### 구현 목적
+
+Supabase Auth 기반 인증을 적용하여 비인증 사용자의
+자료 접근을 차단하고 로그인 사용자의 메모 관리 기능을 제공한다.
+
+### 구현 내용
+
+- Supabase Auth 공식 SDK 기반 로그인 및 로그아웃 구현
+- 로그인 실패 메시지 표시
+- 기존 src/verify-login.mjs를 이용한 서버 측 토큰 검증
+- 비인증 API 요청에 HTTP 401 응답
+- UUID 기반 메모 식별자 적용
+- owner_id 필수 지정
+- 서버에서 검증한 사용자 ID를 메모 소유자로 사용
+- 메모 생성, 조회, 수정, 삭제 기능 구현
+- 소유자 ID를 기준으로 데이터베이스 조회 및 변경 범위 제한
+- 로그아웃 시 메모 목록과 작성 화면 초기화
+- RLS 및 직접 데이터베이스 접근 제한 유지
+- 서버 전용 키는 Vercel 환경변수로 관리
+- Cache-Control: no-store 적용
+- X-Content-Type-Options: nosniff 유지
+
+### 허용 API 경로
+
+| Method | Path | Description |
+| --- | --- | --- |
+| GET | /api/notes | 메모 목록 조회 |
+| POST | /api/notes | 메모 생성 |
+| GET | /api/notes/:id | 개별 메모 조회 |
+| PUT | /api/notes/:id | 메모 수정 |
+| DELETE | /api/notes/:id | 메모 삭제 |
+
+### 데이터베이스 구조
+
+| Column | Type | Constraint |
+| --- | --- | --- |
+| id | UUID | Primary Key |
+| owner_id | UUID | NOT NULL |
+| title | TEXT | NOT NULL |
+| content | TEXT | NOT NULL |
+
+기존 가상 메모 4건은 사용자 A에게 할당했다.
+데이터베이스 구조는 supabase/notes.sql에 기록한다.
+
+### 로컬 실행 방법
+
+1. npm install
+2. Vercel 개발 환경변수 설정
+3. npx vercel env pull .env.local --environment=development
+4. npx vercel dev
+5. http://localhost:3000 접속
+
+Windows PowerShell에서는 npm.cmd 및 npx.cmd를 사용할 수 있다.
+
+### 로컬 검증 결과
+
+| 검증 항목 | 결과 |
+| --- | --- |
+| 사용자 A 로그인 | 성공 |
+| 사용자 B 로그인 | 성공 |
+| 로그아웃 후 메모 숨김 | 성공 |
+| 비인증 API 접근 차단 | 성공 |
+| 사용자 A 기존 메모 4건 조회 | 성공 |
+| 테스트 메모 생성 | 성공 |
+| 새로고침 후 메모 유지 | 성공 |
+| 테스트 메모 수정 | 성공 |
+| 테스트 메모 삭제 | 성공 |
+| 기존 메모 4건 유지 | 성공 |
+
+### 남은 검증
+
+- 3단계 Vercel 운영 환경 배포 및 검증
+- 사용자별 소유권 접근 통제 검증
+- 운영 환경 자체 검증 코드 실행
+- 최종 제출 묶음 생성 및 심판 판정 확인
+
+위 검증 결과는 로컬 실습 결과이며 운영 심판의 판정을 의미하지 않는다.
+실제 개인정보, 비밀번호, 토큰, 서버 전용 키는 저장소와 제출 묶음에 포함하지 않는다.

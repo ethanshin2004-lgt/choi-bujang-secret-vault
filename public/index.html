@@ -16,6 +16,47 @@
     li { border: 1px solid #51667c; border-radius: 14px; padding: 17px 19px; background: #1a2a3d; }
     strong { display: block; font-size: 18px; margin-bottom: 5px; }
     li span { color: #bfd0e5; }
+  #auth-panel {
+  padding: 22px;
+  margin: 20px 0;
+  border: 1px solid #51667c;
+  border-radius: 14px;
+  background: #1a2a3d;
+}
+
+#login-form {
+  display: grid;
+  gap: 12px;
+}
+
+input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #51667c;
+  border-radius: 8px;
+  background: #101827;
+  color: white;
+  font-size: 15px;
+}
+
+button {
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 8px;
+  background: #2dd4bf;
+  color: #101827;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#auth-status {
+  color: #bfd0e5;
+}
+
+[hidden] {
+  display: none !important;
+}
   </style>
 </head>
 <body>
@@ -24,29 +65,281 @@
     <h1>점령된 자료실</h1>
     <p>자료를 서버 데이터베이스로 이전했습니다. 아래 기록은 모두 실습을 위해 만든 가상 자료입니다.</p>
     <div class="notice">로그인하지 않은 방문자도 자료를 볼 수 있습니다. 공개 범위를 확인하고, 다음 제작 단계에서 접근을 차례로 막아 주세요.</div>
-    <ul id="notes" aria-live="polite"><li>가상 자료를 불러오는 중입니다.</li></ul>
+    <section id="auth-panel">
+  <h2>자료실 로그인</h2>
+
+  <form id="login-form">
+    <input type="email" id="email"
+           placeholder="이메일" required>
+
+    <input type="password" id="password"
+           placeholder="비밀번호" required>
+
+    <button type="submit">로그인</button>
+  </form>
+
+  <button id="logout-btn" hidden>로그아웃</button>
+
+  <p id="auth-status" aria-live="polite">
+    로그인해 주세요.
+  </p>
+</section>
+    <section id="note-editor" hidden>
+  <h2>메모 작성</h2>
+  <form id="note-form">
+    <input type="text" id="note-title"
+           placeholder="메모 제목"
+           maxlength="200" required>
+
+    <textarea id="note-body"
+              placeholder="메모 내용"
+              maxlength="10000" required></textarea>
+
+    <button type="submit" id="save-note">
+      메모 저장
+    </button>
+
+    <button type="button" id="cancel-edit" hidden>
+      수정 취소
+    </button>
+  </form>
+
+  <p id="note-status" aria-live="polite"></p>
+</section>
+
+<ul id="notes" aria-live="polite"><li>가상 자료를 불러오는 중입니다.</li></ul>
   </main>
   <script type="module">
-    const list = document.querySelector('#notes');
+  import { createClient } from
+    'https://esm.sh/@supabase/supabase-js@2.117.2';
+
+  const SUPABASE_URL = 'https://ctotkorhowsfrzeysqra.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable__T2xZDU4wrT-lck6mLJQXA_Zfs8JVZN';
+
+  const supabase = createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  const form = document.querySelector('#login-form');
+  const logout = document.querySelector('#logout-btn');
+  const status = document.querySelector('#auth-status');
+  const list = document.querySelector('#notes');
+
+  const editor = document.querySelector('#note-editor');
+  const noteForm = document.querySelector('#note-form');
+  const noteTitle = document.querySelector('#note-title');
+  const noteBody = document.querySelector('#note-body');
+  const noteStatus = document.querySelector('#note-status');
+  const cancelEdit = document.querySelector('#cancel-edit');
+  const saveNote = document.querySelector('#save-note');
+
+  let currentSession = null;
+  let editingId = null;
+
+  async function requestNote(path, method = 'GET', body) {
+    if (!currentSession) {
+      throw new Error('로그인이 필요합니다.');
+    }
+
+    const response = await fetch(path, {
+      method,
+      cache: 'no-store',
+      headers: {
+        Authorization: `Bearer ${currentSession.access_token}`,
+        'Content-Type': 'application/json'
+      },
+      body: body === undefined ? undefined : JSON.stringify(body)
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}: ${data.error || 'Request failed'}`);
+    }
+
+    return data;
+  }
+
+  function resetEditor() {
+    editingId = null;
+    noteForm.reset();
+    cancelEdit.hidden = true;
+    saveNote.textContent = '메모 저장';
+  }
+
+  async function loadNotes(session) {
     try {
-      const response = await fetch('/api/notes', { cache: 'no-store' });
-      if (!response.ok) throw new Error('서버 자료를 읽을 수 없습니다.');
-      const data = await response.json();
-      if (!Array.isArray(data.notes)) throw new Error('자료 형식이 맞지 않습니다.');
-      list.replaceChildren(...data.notes.map(note => {
+      const data = await requestNote('/api/notes');
+
+      if (currentSession !== session) return;
+
+      list.replaceChildren();
+
+      for (const note of data.notes) {
         const item = document.createElement('li');
         const title = document.createElement('strong');
         const content = document.createElement('span');
+        const actions = document.createElement('div');
+
         title.textContent = note.title;
         content.textContent = note.content;
-        item.append(title, content);
-        return item;
-      }));
+
+        const edit = document.createElement('button');
+        edit.type = 'button';
+        edit.textContent = '수정';
+
+        edit.addEventListener('click', async () => {
+          try {
+            const data = await requestNote(
+              `/api/notes/${note.id}`
+            );
+
+            if (currentSession !== session) return;
+
+            editingId = data.id;
+            noteTitle.value = data.title;
+            noteBody.value = data.body;
+            saveNote.textContent = '수정 저장';
+            cancelEdit.hidden = false;
+            noteStatus.textContent = '';
+            noteTitle.focus();
+          } catch (error) {
+            if (currentSession === session)
+              noteStatus.textContent = error.message;
+          }
+        });
+
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.textContent = '삭제';
+
+        remove.addEventListener('click', async () => {
+          if (!confirm('이 메모를 삭제하시겠습니까?')) return;
+
+          try {
+            await requestNote(
+              `/api/notes/${note.id}`,
+              'DELETE'
+            );
+
+            if (currentSession !== session) return;
+
+            if (editingId === note.id) resetEditor();
+
+            noteStatus.textContent = '메모 삭제 완료';
+            await loadNotes(session);
+          } catch (error) {
+            if (currentSession === session)
+              noteStatus.textContent = error.message;
+          }
+        });
+
+        actions.append(edit, remove);
+        item.append(title, content, actions);
+        list.append(item);
+      }
     } catch (error) {
-      const item = document.createElement('li');
-      item.textContent = error.message;
-      list.replaceChildren(item);
+      if (currentSession === session)
+        list.textContent = error.message;
     }
-  </script>
+  }
+
+  noteForm.addEventListener('submit', async event => {
+    event.preventDefault();
+
+    const session = currentSession;
+    if (!session) return;
+
+    saveNote.disabled = true;
+
+    try {
+      const body = {
+        title: noteTitle.value,
+        body: noteBody.value
+      };
+
+      if (editingId) {
+        await requestNote(
+          `/api/notes/${editingId}`,
+          'PUT',
+          body
+        );
+      } else {
+        await requestNote('/api/notes', 'POST', body);
+      }
+
+      if (currentSession !== session) return;
+
+      noteStatus.textContent = '메모 저장 완료';
+      resetEditor();
+      await loadNotes(session);
+    } catch (error) {
+      if (currentSession === session)
+        noteStatus.textContent = error.message;
+    } finally {
+      saveNote.disabled = false;
+    }
+  });
+
+  cancelEdit.addEventListener('click', () => {
+    resetEditor();
+    noteStatus.textContent = '수정 취소';
+  });
+
+  function updateScreen(session) {
+    currentSession = session;
+
+    form.hidden = !!session;
+    logout.hidden = !session;
+    list.hidden = !session;
+    editor.hidden = !session;
+
+    if (session) {
+      status.textContent = '로그인 성공';
+      loadNotes(session);
+    } else {
+      status.textContent = '로그인해 주세요.';
+      list.replaceChildren();
+      resetEditor();
+      noteStatus.textContent = '';
+    }
+  }
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+
+    const email = document.querySelector('#email').value;
+    const password = document.querySelector('#password').value;
+
+    status.textContent = '로그인 확인 중...';
+
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) {
+      status.textContent = '로그인 실패: ' + error.message;
+      return;
+    }
+
+    form.reset();
+  });
+
+  logout.addEventListener('click', async () => {
+    const { error } = await supabase.auth.signOut();
+
+    if (error) {
+      status.textContent = '로그아웃 실패: ' + error.message;
+    }
+  });
+
+  supabase.auth.onAuthStateChange((event, session) => {
+    updateScreen(session);
+  });
+
+  list.hidden = true;
+</script>
 </body>
 </html>
