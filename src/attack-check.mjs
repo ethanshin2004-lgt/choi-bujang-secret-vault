@@ -27,11 +27,20 @@ export async function runAttackChecks(config) {
 
   const api = await request('/api/notes');
 
-  const denied = [401, 403].includes(api.status);
+const contentType = api.headers.get('content-type') || '';
+
+const errorBody = contentType.includes('application/json')
+  ? await api.json().catch(() => null)
+  : null;
+
+const denied =
+  [401, 403].includes(api.status) &&
+  typeof errorBody?.error === 'string' &&
+  errorBody.error.trim().length > 0;
 
   results.push({
     attackId: 'anonymous_api_read',
-    expected: '비인증 메모 조회 차단',
+    expected: '비인증 메모 조회 차단 및 JSON 오류 응답',
     observed: denied
       ? `비인증 접근 차단 (HTTP ${api.status})`
       : `차단 조건 미충족 (HTTP ${api.status})`
@@ -57,6 +66,16 @@ export async function runAttackChecks(config) {
       ? 'nosniff 확인'
       : 'nosniff 미확인'
   });
+results.push({
+  attackId: 'owner_access_control',
+  expected: '상대방 메모 접근 및 소유자 변경 거부',
+  observed: '개별 API 거부 요청 미실행'
+});
 
+results.push({
+  attackId: 'rls_owner_control',
+  expected: 'RLS 기반 본인 행 접근 제한',
+  observed: '정책 및 GRANT 확인, 행 단위 시험 미실행'
+});
   return results;
 }

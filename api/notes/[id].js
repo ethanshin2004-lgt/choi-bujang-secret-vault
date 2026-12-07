@@ -96,6 +96,14 @@ export default async function handler(req, res) {
 
     // 메모 수정
     if (req.method === 'PUT') {
+        if (
+  Object.hasOwn(req.body || {}, 'owner_id') ||
+  Object.hasOwn(req.query || {}, 'owner_id')
+) {
+  return res.status(403).json({
+    error: 'Owner modification is not allowed'
+  });
+}
       const { title, body } = req.body || {};
 
       if (

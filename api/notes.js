@@ -78,6 +78,14 @@ export default async function handler(req, res) {
 
     // 메모 생성
     if (req.method === 'POST') {
+      if (
+  Object.hasOwn(req.body || {}, 'owner_id') ||
+  Object.hasOwn(req.query || {}, 'owner_id')
+) {
+  return res.status(403).json({
+    error: 'Owner assignment is not allowed'
+  });
+}
       const { id, title, body } = req.body || {};
 
       if (
