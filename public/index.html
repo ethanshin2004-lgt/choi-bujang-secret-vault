@@ -110,16 +110,6 @@ button {
 <ul id="notes" aria-live="polite"><li>가상 자료를 불러오는 중입니다.</li></ul>
   </main>
   <script type="module">
-  import { createClient } from
-    'https://esm.sh/@supabase/supabase-js@2.117.2';
-
-  const SUPABASE_URL = 'https://ctotkorhowsfrzeysqra.supabase.co';
-  const SUPABASE_KEY = 'sb_publishable__T2xZDU4wrT-lck6mLJQXA_Zfs8JVZN';
-
-  const supabase = createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-  );
 
   const form = document.querySelector('#login-form');
   const logout = document.querySelector('#logout-btn');
@@ -306,7 +296,7 @@ button {
     }
   }
 
-  form.addEventListener('submit', async event => {
+   form.addEventListener('submit', async event => {
     event.preventDefault();
 
     const email = document.querySelector('#email').value;
@@ -314,30 +304,46 @@ button {
 
     status.textContent = '로그인 확인 중...';
 
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password
-    });
+    try {
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        cache: 'no-store',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ email, password })
+      });
 
-    if (error) {
+      const data = await response.json();
+
+      if (!response.ok || !data.access_token) {
+        throw new Error(data.error || '로그인 실패');
+      }
+
+      form.reset();
+      updateScreen(data);
+
+    } catch (error) {
       status.textContent = '로그인 실패: ' + error.message;
-      return;
     }
-
-    form.reset();
   });
 
   logout.addEventListener('click', async () => {
-    const { error } = await supabase.auth.signOut();
-
-    if (error) {
-      status.textContent = '로그아웃 실패: ' + error.message;
+    try {
+      if (currentSession) {
+        await fetch('/api/auth/logout', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${currentSession.access_token}`
+          }
+        });
+      }
+    } finally {
+      updateScreen(null);
     }
   });
 
-  supabase.auth.onAuthStateChange((event, session) => {
-    updateScreen(session);
-  });
+  updateScreen(null);
 
   list.hidden = true;
 </script>
