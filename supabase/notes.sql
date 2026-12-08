@@ -13,8 +13,6 @@ REVOKE ALL ON TABLE public.notes FROM authenticated;
 
 GRANT SELECT, INSERT, UPDATE, DELETE
 ON TABLE public.notes TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE
-ON TABLE public.notes TO authenticated;
 
 CREATE POLICY notes_select_own
 ON public.notes
