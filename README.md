@@ -196,3 +196,48 @@ Windows PowerShell에서는 npm.cmd 및 npx.cmd를 사용할 수 있다.
 ### 이전 단계 검증 기록 보완
 
 3단계 Vercel 운영 배포, 운영 환경 자체 검증 4개 항목 및 제출 묶음 생성을 완료했다. 심판 판정 결과는 별도로 확인한다.
+
+## 5단계 — 원본 API 직접 접근 차단
+
+### 구현 내용
+
+- 서버 인증 API를 통한 메모 접근 유지
+- Supabase authenticated 역할의 직접 CRUD 권한 제거
+- service_role을 통한 서버 측 데이터 접근
+- 서버 측 사용자 인증 및 소유권 검사 유지
+- 브라우저에서 공개 API 키 제거
+- 기존 가상 메모 및 로그인 기능 보존
+
+## 6단계 — 등록한 기기만 자료실에 들어옵니다
+
+### 구현 내용
+
+- src/decider.mjs에 device_registered 규칙 구현
+- deviceRegistered가 Boolean true인 경우에만 허용
+- 미등록 기기 및 등록 여부 누락 시 접근 거부
+- 거부 이유 코드 device_not_registered 적용
+- DECIDER_REQUEST.md의 요청 및 응답 계약 준수
+- 기존 배포 주소, 브라우저 화면, DB 자료 유지
+- 별도의 인증서, CA, 개인키 생성 및 설치 없음
+
+### 확인 절차
+
+1. npm install
+2. npm run decider:test
+3. 등록 기기의 정상 요청 통과 확인
+4. 미등록 기기의 가상 요청 거부 확인
+
+### 로컬 검증 결과
+
+| 검증 항목 | 결과 |
+| --- | --- |
+| 등록 기기 허용 | PASS |
+| 미등록 기기 거부 | PASS |
+| 등록 여부 누락 거부 | PASS |
+| null 입력 거부 | PASS |
+| 문자열 true 거부 | PASS |
+| 숫자 1 입력 거부 | PASS |
+| 판정 응답 규격 | PASS |
+
+위 결과는 로컬 가상 요청 시험 결과이며 실제 운영 엔진의
+접속 검증이나 심판 판정을 의미하지 않는다.
