@@ -40,10 +40,16 @@ export default async function handler(req, res) {
       });
 
     if (error || !data.session) {
-      return res.status(401).json({
-        error: '로그인 실패'
-      });
-    }
+  console.error('[AUTH_FAILURE]', {
+    code: error?.code || 'NO_SESSION',
+    status: error?.status || null,
+    name: error?.name || null
+  });
+
+  return res.status(401).json({
+    error: '로그인 실패'
+  });
+}
 
     return res.status(200).json({
       access_token: data.session.access_token,
