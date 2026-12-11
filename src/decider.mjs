@@ -1,10 +1,9 @@
-
-// ALEPH SDP 엔진이 확인한 요청만 받는 학생 판정기입니다.
-// 7단계 제작 2: 복합 이상 접속 추가 인증
+﻿import { isResourceAllowed } from './resources.mjs';
 
 export const RULE_IDS = Object.freeze([
   'device_registered',
   'step_up_required',
+  'resource_access'
 ]);
 
 function readSignals(request) {
@@ -16,7 +15,7 @@ function readSignals(request) {
       region: null,
       network: null,
       hour: null,
-      recentEvents: null,
+      recentEvents: null
     };
   }
 
@@ -49,7 +48,7 @@ function readSignals(request) {
     region,
     network,
     hour,
-    recentEvents,
+    recentEvents
   };
 }
 
@@ -82,7 +81,6 @@ function hasCombinedRisk(signals) {
 export async function decide(request) {
   const registered = request.deviceRegistered === true;
   const signals = readSignals(request);
-
   const stepUp = request.stepUp;
 
   const verifiedAgain =
@@ -98,12 +96,19 @@ export async function decide(request) {
   if (!registered) {
     decision = 'deny';
     reasonCode = 'device_not_registered';
-  } else if (hasCombinedRisk(signals)) {
-    ruleIds.push('step_up_required');
+  } else {
+    ruleIds.push('resource_access');
 
-    if (!verifiedAgain) {
-      decision = 'step_up';
-      reasonCode = 'step_up_required';
+    if (!isResourceAllowed(request)) {
+      decision = 'deny';
+      reasonCode = 'starter_not_ready';
+    } else if (hasCombinedRisk(signals)) {
+      ruleIds.push('step_up_required');
+
+      if (!verifiedAgain) {
+        decision = 'step_up';
+        reasonCode = 'step_up_required';
+      }
     }
   }
 
@@ -112,6 +117,6 @@ export async function decide(request) {
     requestId: request.requestId,
     decision,
     reasonCode,
-    ruleIds,
+    ruleIds
   };
 }

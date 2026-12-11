@@ -1,4 +1,4 @@
-export async function runAttackChecks(config) {
+﻿export async function runAttackChecks(config) {
   const app = new URL(config.publicAppUrl);
 
   if (app.protocol !== 'https:') {
@@ -77,5 +77,23 @@ results.push({
   expected: 'RLS 기반 본인 행 접근 제한',
   observed: '정책 및 GRANT 확인, 행 단위 시험 미실행'
 });
+  if (config.step >= 8) {
+    const checks = [
+      ['anonymous_notice_read', '/api/notices', 'GET'],
+      ['anonymous_notice_write', '/api/notices', 'PUT'],
+      ['anonymous_instructor_read', '/api/instructor/materials', 'GET']
+    ];
+
+    for (const [attackId, path, method] of checks) {
+      const response = await request(path, { method });
+
+      results.push({
+        attackId,
+        expected: 'Unauthenticated access denied',
+        observed: `HTTP ${response.status}`
+      });
+    }
+  }
+
   return results;
 }
