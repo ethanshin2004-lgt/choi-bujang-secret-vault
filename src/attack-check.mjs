@@ -1,4 +1,6 @@
-﻿export async function runAttackChecks(config) {
+﻿import { detect } from './detect.mjs';
+import { checkDetection } from '../scripts/detect-test.mjs';
+export async function runAttackChecks(config) {
   const app = new URL(config.publicAppUrl);
 
   if (app.protocol !== 'https:') {
@@ -93,6 +95,26 @@ results.push({
         observed: `HTTP ${response.status}`
       });
     }
+  }
+
+  if (config.step >= 9) {
+    const detectionResults = await checkDetection(detect);
+
+    const passed = detectionResults.filter(
+      item => item.passed
+    ).length;
+
+    results.push({
+      attackId: 'burst_read_detection',
+      expected: 'Local synthetic detection tests pass',
+      observed: `${passed}/${detectionResults.length} PASS (local fixture only)`
+    });
+
+    results.push({
+      attackId: 'live_revocation',
+      expected: 'Normal device retained and suspicious access reviewed',
+      observed: 'Live engine integration and revocation not tested'
+    });
   }
 
   return results;
