@@ -1,4 +1,5 @@
-﻿import { detect } from './detect.mjs';
+﻿import { spawnSync } from 'node:child_process';
+import { detect } from './detect.mjs';
 import { checkDetection } from '../scripts/detect-test.mjs';
 export async function runAttackChecks(config) {
   const app = new URL(config.publicAppUrl);
@@ -116,6 +117,20 @@ results.push({
       observed: 'Live engine integration and revocation not tested'
     });
   }
+  if (config.step >= 10) {
+    const restoreTests = spawnSync(
+      process.execPath,
+      ['--test', 'test/restore-note.test.mjs'],
+      { encoding: 'utf8', timeout: 30000 }
+    );
 
+    results.push({
+      attackId: 'restore_backup_validation',
+      expected: 'Local restore validation tests pass',
+      observed: restoreTests.status === 0
+        ? 'PASS (local synthetic tests only)'
+        : 'FAIL or execution error'
+    });
+  }
   return results;
 }
