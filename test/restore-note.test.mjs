@@ -5,7 +5,9 @@ import {
   RESTORE_NOTE_ID,
   RESTORE_OWNER_ID,
   sha256,
-  verifyRestoreBackup
+  verifyRestoreBackup,
+  verifyRestoredNote,
+  classifyRestoreState
 } from '../src/restore-note.mjs';
 
 const note = {
@@ -97,4 +99,64 @@ test('Empty content denied', () => {
     expectedHash: sha256(invalid)
   });
   assert.equal(result.status, 409);
+});
+test('Restored note matches backup', () => {
+  assert.equal(verifyRestoredNote(note, note), true);
+});
+
+test('Restored ID mismatch denied', () => {
+  assert.equal(verifyRestoredNote({
+    ...note,
+    id: 'wrong-id'
+  }, note), false);
+});
+
+test('Restored owner mismatch denied', () => {
+  assert.equal(verifyRestoredNote({
+    ...note,
+    owner_id: 'wrong-owner'
+  }, note), false);
+});
+
+test('Restored content hash mismatch denied', () => {
+  assert.equal(verifyRestoredNote({
+    ...note,
+    content: 'Changed synthetic content'
+  }, note), false);
+});
+
+test('Restored title mismatch denied', () => {
+  assert.equal(verifyRestoredNote({
+    ...note,
+    title: 'Changed title'
+  }, note), false);
+});
+
+test('Missing restored note denied', () => {
+  assert.equal(verifyRestoredNote(null, note), false);
+});
+test('Restore state: missing', () => {
+  assert.equal(classifyRestoreState(null, note), 'missing');
+});
+
+test('Restore state: unchanged', () => {
+  assert.equal(classifyRestoreState(note, note), 'unchanged');
+});
+
+test('Restore state: modified', () => {
+  assert.equal(classifyRestoreState({
+    ...note,
+    content: 'Modified synthetic content'
+  }, note), 'modified');
+});
+
+test('Restore state: wrong owner denied', () => {
+  assert.equal(classifyRestoreState({
+    ...note,
+    owner_id: 'wrong-owner'
+  }, note), 'denied');
+});
+
+test('Restore state: invalid backup', () => {
+  assert.equal(classifyRestoreState(note, null), 'invalid_backup');
 });

@@ -1,7 +1,12 @@
+
 import { createClient } from '@supabase/supabase-js';
 import { readFileSync } from 'node:fs';
 import { createLoginVerifier } from '../src/verify-login.mjs';
-import { verifyRestoreBackup } from '../src/restore-note.mjs';
+import {
+  verifyRestoreBackup,
+  verifyRestoredNote,
+  classifyRestoreState
+} from '../src/restore-note.mjs';
 
 const config = JSON.parse(
   readFileSync(
@@ -98,24 +103,64 @@ export default async function handler(req, res) {
       }
     });
 
-    const { error } = await supabase
+       const backup = result.note;
+
+    const { data: current, error: readError } = await supabase
       .from('notes')
-      .insert(result.note);
+      .select('id, owner_id, title, content')
+      .eq('id', backup.id)
+      .maybeSingle();
+
+    if (readError) {
+      return res.status(500).json({
+        error: 'Restore lookup failed'
+      });
+    }
+
+    const state = classifyRestoreState(current, backup);
+
+    if (state === 'denied' || state === 'invalid_backup') {
+      return res.status(403).json({
+        error: 'Restore denied'
+      });
+    }
+
+    if (state === 'unchanged') {
+      return res.status(409).json({
+        error: 'Note already matches backup'
+      });
+    }
+
+    const operation = state === 'missing'
+      ? supabase.from('notes').insert(backup)
+      : supabase.from('notes')
+          .update({
+            title: backup.title,
+            content: backup.content
+          })
+          .eq('id', backup.id)
+          .eq('owner_id', backup.owner_id)
+          .eq('title', current.title)
+          .eq('content', current.content);
+
+    const { data: restoredNote, error } = await operation
+      .select('id, owner_id, title, content')
+      .maybeSingle();
 
     if (error?.code === '23505') {
       return res.status(409).json({
-        error: 'Note already exists'
+        error: 'Restore conflict'
       });
     }
 
-    if (error) {
+    if (error || !verifyRestoredNote(restoredNote, backup)) {
       return res.status(500).json({
-        error: 'Restore failed'
+        error: 'Restore verification failed'
       });
     }
 
-    return res.status(201).json({
-      id: result.note.id,
+    return res.status(state === 'missing' ? 201 : 200).json({
+      id: backup.id,
       restored: true
     });
 

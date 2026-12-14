@@ -104,3 +104,42 @@ export function verifyRestoreBackup({
     }
   };
 }
+export function verifyRestoredNote(actual, backup) {
+  if (
+    !actual ||
+    !backup ||
+    typeof actual.content !== 'string' ||
+    typeof backup.content !== 'string'
+  ) {
+    return false;
+  }
+
+  return (
+    actual.id === backup.id &&
+    actual.owner_id === backup.owner_id &&
+    actual.title === backup.title &&
+    sha256(actual.content) === sha256(backup.content)
+  );
+}
+export function classifyRestoreState(actual, backup) {
+  if (!backup) {
+    return 'invalid_backup';
+  }
+
+  if (!actual) {
+    return 'missing';
+  }
+
+  if (
+    actual.id !== backup.id ||
+    actual.owner_id !== backup.owner_id
+  ) {
+    return 'denied';
+  }
+
+  if (verifyRestoredNote(actual, backup)) {
+    return 'unchanged';
+  }
+
+  return 'modified';
+}
