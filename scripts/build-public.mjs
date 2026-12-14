@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile, rm } from 'node:fs/promises';
+import { mkdir, readFile, writeFile, rm, copyFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { deploymentIdentity } from './deployment-identity.mjs';
 
@@ -31,3 +31,13 @@ if (!isLocal) {
 
   console.log('배포 식별 정보 생성 완료');
 }
+await mkdir(resolve(root, 'public', 'vendor'), {
+  recursive: true
+});
+
+await copyFile(
+  resolve(root, 'node_modules/@simplewebauthn/browser/dist/bundle/index.umd.min.js'),
+  resolve(root, 'public/vendor/webauthn.js')
+);
+
+console.log('WebAuthn 브라우저 라이브러리 준비 완료');

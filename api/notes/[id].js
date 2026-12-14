@@ -1,3 +1,4 @@
+import { requireDeviceApproval } from '../../src/device-auth.mjs';
 import { createClient } from '@supabase/supabase-js';
 import { readFileSync } from 'node:fs';
 import { createLoginVerifier } from '../../src/verify-login.mjs';
@@ -65,6 +66,12 @@ export default async function handler(req, res) {
         autoRefreshToken: false
       }
     });
+
+    if (!(await requireDeviceApproval(
+      supabase, identity, req, res
+    ))) {
+      return;
+    }
 
     // 개별 메모 조회
     if (req.method === 'GET') {

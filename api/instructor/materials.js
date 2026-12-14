@@ -1,4 +1,6 @@
-﻿import { isInstructor } from '../../src/instructor-access.mjs';
+import { createClient } from '@supabase/supabase-js';
+import { requireDeviceApproval } from '../../src/device-auth.mjs';
+import { isInstructor } from '../../src/instructor-access.mjs';
 import { readFileSync } from 'node:fs';
 import { createLoginVerifier } from '../../src/verify-login.mjs';
 
@@ -21,9 +23,10 @@ export default async function handler(req, res) {
     });
   }
 
+  const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SECRET_KEY;
 
-  if (!key) {
+  if (!url || !key) {
     return res.status(500).json({
       error: 'Server configuration error'
     });
@@ -51,6 +54,19 @@ export default async function handler(req, res) {
       return res.status(403).json({
         error: 'Instructor access required'
       });
+    }
+
+    const supabase = createClient(url, key, {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false
+      }
+    });
+
+    if (!(await requireDeviceApproval(
+      supabase, identity, req, res
+    ))) {
+      return;
     }
 
     if (req.method !== 'GET') {

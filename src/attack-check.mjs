@@ -132,5 +132,20 @@ results.push({
         : 'FAIL or execution error'
     });
   }
+    if (config.step >= 11) {
+    const deviceTests = spawnSync(
+      process.execPath,
+      ['--test', 'test/device-auth.test.mjs'],
+      { encoding: 'utf8', timeout: 30000 }
+    );
+
+    results.push({
+      attackId: 'device_approval_validation',
+      expected: 'Local device approval tests pass',
+      observed: deviceTests.status === 0
+        ? 'PASS (local synthetic tests only)'
+        : 'FAIL or execution error'
+    });
+  }
   return results;
 }

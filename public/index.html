@@ -3,7 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>BYTE BACK | 점령된 자료실</title>
+  <title>SUPERNOVA | 보안 자료실</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" href="/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <meta name="theme-color" content="#101a28">
   <style>
     :root { color-scheme: dark; font-family: system-ui, sans-serif; }
     body { margin: 0; min-height: 100vh; background: #101a28; color: #ecf4ff; }
@@ -61,10 +65,26 @@ button {
 </head>
 <body>
   <main>
-    <div class="eyebrow">BYTE BACK · 2단계 자료 보호</div>
-    <h1>점령된 자료실</h1>
+    <div class="eyebrow">SUPERNOVA · 11단계 보안 접속 앱</div>
+    <h1>SUPERNOVA 보안 자료실</h1>
     <p>자료를 서버 데이터베이스로 이전했습니다. 아래 기록은 모두 실습을 위해 만든 가상 자료입니다.</p>
-    <div class="notice">로그인하지 않은 방문자도 자료를 볼 수 있습니다. 공개 범위를 확인하고, 다음 제작 단계에서 접근을 차례로 막아 주세요.</div>
+    <section id="device-panel" class="notice">
+  <h2>기기 승인 상태</h2>
+  <p id="device-status" aria-live="polite">기기 승인 확인 필요</p>
+<button type="button" id="device-approval-btn" disabled>
+  기기 승인 요청
+</button>
+<p id="device-message" aria-live="polite">
+  서버 승인 서비스 연결이 필요합니다.
+</p>
+  <p>앱 설치만으로 기기가 승인되는 것은 아닙니다.</p>
+  <p>기기 승인 여부는 서버와 판정기가 확인합니다.</p>
+</section>
+
+<section id="offline-panel" class="notice" hidden>
+  <strong>오프라인 상태</strong>
+  <p>보호 자료를 이용하려면 인터넷 연결이 필요합니다.</p>
+</section>
     <section id="auth-panel">
   <h2>자료실 로그인</h2>
 
@@ -109,6 +129,7 @@ button {
 
 <ul id="notes" aria-live="polite"><li>가상 자료를 불러오는 중입니다.</li></ul>
   </main>
+  <script src="/vendor/webauthn.js"></script>
   <script type="module">
 
   const form = document.querySelector('#login-form');
@@ -124,28 +145,322 @@ button {
   const cancelEdit = document.querySelector('#cancel-edit');
   const saveNote = document.querySelector('#save-note');
 
+  const deviceStatus = document.querySelector('#device-status');
+  const deviceButton = document.querySelector('#device-approval-btn');
+  const deviceMessage = document.querySelector('#device-message');
+
+  let deviceProof = null;
+  let deviceExpiresAt = null;
+  let deviceExpiryTimer = null;
+  let deciveExpiryTimer = null;
+  let networkRevision = 0;
   let currentSession = null;
   let editingId = null;
 
-  async function requestNote(path, method = 'GET', body) {
-    if (!currentSession) {
+  async function requestDevice(path, method = 'GET', body) {
+    const session = currentSession;
+const revision = networkRevision;
+
+    if (!session) {
       throw new Error('로그인이 필요합니다.');
+    }
+
+    const headers = {
+      Authorization: `Bearer ${session.access_token}`,
+      'Content-Type': 'application/json'
+    };
+
+    if (deviceProof) {
+      headers['X-Device-Proof'] = deviceProof;
     }
 
     const response = await fetch(path, {
       method,
       cache: 'no-store',
-      headers: {
-        Authorization: `Bearer ${currentSession.access_token}`,
-        'Content-Type': 'application/json'
-      },
-      body: body === undefined ? undefined : JSON.stringify(body)
+      headers,
+      body: body === undefined
+        ? undefined
+        : JSON.stringify(body)
     });
 
     const data = await response.json().catch(() => ({}));
 
+    if (
+  currentSession !== session ||
+  revision !== networkRevision ||
+  !navigator.onLine
+) {
+  throw new Error('인증 요청 상태가 변경되었습니다.');
+}
+
     if (!response.ok) {
-      throw new Error(`HTTP ${response.status}: ${data.error || 'Request failed'}`);
+      throw new Error(
+        data.error || `HTTP ${response.status}`
+      );
+    }
+
+    return data;
+  }
+
+  function clearDeviceSession() {
+    deviceProof = null;
+    deviceExpiresAt = null;
+
+    clearTimeout(deviceExpiryTimer);
+    deviceExpiryTimer = null;
+
+    list.hidden = true;
+    editor.hidden = true;
+
+    list.replaceChildren();
+    resetEditor();
+    noteStatus.textContent = '';
+  }
+
+  function hasDeviceSession() {
+  return Boolean(
+    navigator.onLine &&
+    currentSession &&
+    deviceProof &&
+    deviceExpiresAt &&
+    Date.parse(deviceExpiresAt) > Date.now()
+  );
+}
+
+
+  let deviceBusy = false;
+
+  async function refreshDeviceStatus() {
+    const session = currentSession;
+
+    if (!session) {
+      deviceStatus.textContent = '로그인 필요';
+      deviceButton.disabled = true;
+      return;
+    }
+
+    try {
+      const data = await requestDevice('/api/device/status');
+
+      if (currentSession !== session) return;
+
+      if (data.authenticated === true && hasDeviceSession()) {
+        deviceStatus.textContent = '기기 인증 완료';
+        deviceButton.disabled = true;
+        deviceMessage.textContent = '서버 인증이 확인되었습니다.';
+        return;
+      }
+
+      clearDeviceSession();
+
+      const labels = {
+        unregistered: '미등록 기기',
+        pending: '관리자 승인 대기',
+        authentication_required: '기기 인증 필요',
+        revoked: '기기 승인 폐기'
+      };
+
+      deviceStatus.textContent =
+        labels[data.status] || '기기 확인 필요';
+
+      deviceButton.textContent = data.approved
+        ? '기기 인증'
+        : '기기 승인 요청';
+
+      deviceButton.disabled = deviceBusy || !navigator.onLine;
+
+      deviceMessage.textContent = data.pending
+        ? '관리자 승인 후 다시 확인해 주세요.'
+        : '서버 확인 후 자료실을 이용할 수 있습니다.';
+
+      return data;
+
+    } catch {
+      if (currentSession !== session) return;
+
+      clearDeviceSession();
+      deviceStatus.textContent = '기기 상태 확인 실패';
+      deviceButton.disabled = deviceBusy || !navigator.onLine;
+    }
+  }
+
+  deviceButton.addEventListener('click', async () => {
+    const session = currentSession;
+    const revision = networkRevision;
+
+    if (!session || deviceBusy || !navigator.onLine) return;
+
+    deviceBusy = true;
+    deviceButton.disabled = true;
+
+    try {
+      const state = await refreshDeviceStatus();
+
+      if (
+  currentSession !== session ||
+  revision !== networkRevision ||
+  !navigator.onLine ||
+  !state
+) return;
+
+      const webauthn = window.SimpleWebAuthnBrowser;
+
+      if (!webauthn || !window.PublicKeyCredential) {
+        throw new Error('WebAuthn을 지원하는 브라우저가 필요합니다.');
+      }
+
+      if (state.approved) {
+        const challenge = await requestDevice(
+          '/api/device/authenticate',
+          'POST',
+          { action: 'options' }
+        );
+
+        const response = await webauthn.startAuthentication({
+          optionsJSON: challenge.options
+        });
+
+       if (
+  currentSession !== session ||
+  revision !== networkRevision ||
+  !navigator.onLine
+) return;
+
+        const result = await requestDevice(
+          '/api/device/authenticate',
+          'POST',
+          {
+            action: 'verify',
+            challengeId: challenge.challengeId,
+            response
+          }
+        );
+
+        if (result.status !== 'authenticated' ||
+            typeof result.proof !== 'string' ||
+            !(Date.parse(result.expiresAt) > Date.now())) {
+          throw new Error('기기 인증 확인 실패');
+        }
+
+        deviceProof = result.proof;
+        deviceExpiresAt = result.expiresAt;
+
+        const verified = await requestDevice('/api/device/status');
+
+        if (verified.authenticated !== true) {
+          throw new Error('서버 기기 인증 확인 실패');
+        }
+
+        clearTimeout(deviceExpiryTimer);
+
+        deviceExpiryTimer = setTimeout(() => {
+          clearDeviceSession();
+          refreshDeviceStatus();
+        }, Math.max(0, Date.parse(deviceExpiresAt) - Date.now()));
+
+        deviceStatus.textContent = '기기 인증 완료';
+        deviceMessage.textContent = '서버 인증이 확인되었습니다.';
+
+        if (currentSession === session && hasDeviceSession()) {
+          status.textContent = '로그인 및 기기 인증 완료';
+          list.hidden = false;
+          editor.hidden = false;
+          await loadNotes(session);
+        }
+
+      } else if (state.pending) {
+        deviceMessage.textContent = '관리자 승인 대기 중입니다.';
+
+      } else {
+        const challenge = await requestDevice(
+          '/api/device/register',
+          'POST',
+          { action: 'options' }
+        );
+
+        const response = await webauthn.startRegistration({
+          optionsJSON: challenge.options
+        });
+
+        if (
+  currentSession !== session ||
+  revision !== networkRevision ||
+  !navigator.onLine
+) return;
+
+        await requestDevice(
+          '/api/device/register',
+          'POST',
+          {
+            action: 'verify',
+            challengeId: challenge.challengeId,
+            response
+          }
+        );
+
+        await refreshDeviceStatus();
+      }
+
+    } catch {
+      if (currentSession === session) {
+        clearDeviceSession();
+        deviceMessage.textContent = '기기 등록 또는 인증에 실패했습니다.';
+      }
+    } finally {
+      deviceBusy = false;
+
+      if (currentSession === session) {
+        deviceButton.disabled =
+          hasDeviceSession() || !navigator.onLine;
+      }
+    }
+  });
+
+  async function requestNote(path, method = 'GET', body) {
+    if (!hasDeviceSession()) {
+      clearDeviceSession();
+      throw new Error('기기 인증이 필요합니다.');
+    }
+
+    const session = currentSession;
+    const proof = deviceProof;
+
+    const response = await fetch(path, {
+      method,
+      cache: 'no-store',
+      headers: {
+        Authorization: `Bearer ${session.access_token}`,
+        'X-Device-Proof': proof,
+        'Content-Type': 'application/json'
+      },
+      body: body === undefined
+        ? undefined
+        : JSON.stringify(body)
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (currentSession !== session ||
+        deviceProof !== proof ||
+        !hasDeviceSession()) {
+      throw new Error('기기 인증 세션이 변경되었거나 만료되었습니다.');
+    }
+
+    if (response.status === 401 ||
+        (response.status === 403 &&
+         data.reasonCode === 'device_not_registered')) {
+
+      clearDeviceSession();
+      status.textContent = '기기 재인증 필요';
+      await refreshDeviceStatus();
+
+      throw new Error('기기 인증이 만료되었거나 폐기되었습니다.');
+    }
+
+    if (!response.ok) {
+      throw new Error(
+        `HTTP ${response.status}: ${data.error || 'Request failed'}`
+      );
     }
 
     return data;
@@ -278,25 +593,26 @@ button {
   });
 
   function updateScreen(session) {
+    clearDeviceSession();
     currentSession = session;
 
     form.hidden = !!session;
     logout.hidden = !session;
-    list.hidden = !session;
-    editor.hidden = !session;
+    list.hidden = true;
+    editor.hidden = true;
 
     if (session) {
-      status.textContent = '로그인 성공';
-      loadNotes(session);
+      status.textContent = '로그인 성공 - 기기 인증 필요';
+      refreshDeviceStatus();
     } else {
       status.textContent = '로그인해 주세요.';
-      list.replaceChildren();
-      resetEditor();
-      noteStatus.textContent = '';
+      deviceStatus.textContent = '로그인 필요';
+      deviceMessage.textContent = '로그인 후 기기를 인증해 주세요.';
+      deviceButton.disabled = true;
     }
   }
 
-   form.addEventListener('submit', async event => {
+  form.addEventListener('submit', async event => {
     event.preventDefault();
 
     const email = document.querySelector('#email').value;
@@ -328,24 +644,60 @@ button {
     }
   });
 
-  logout.addEventListener('click', async () => {
+    logout.addEventListener('click', async () => {
+    const session = currentSession;
+
+    updateScreen(null);
+
+    if (!session) return;
+
     try {
-      if (currentSession) {
-        await fetch('/api/auth/logout', {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${currentSession.access_token}`
-          }
-        });
+      const response = await fetch('/api/auth/logout', {
+        method: 'POST',
+        cache: 'no-store',
+        headers: {
+          Authorization: `Bearer ${session.access_token}`
+        }
+      });
+
+      if (!response.ok) {
+        throw new Error('Logout failed');
       }
-    } finally {
-      updateScreen(null);
+    } catch {
+      if (!currentSession) {
+        status.textContent =
+          '화면 로그아웃 완료 - 서버 세션 폐기 미확인';
+      }
     }
   });
 
   updateScreen(null);
 
   list.hidden = true;
+
+ function updateNetworkStatus() {
+  networkRevision++;
+  document.querySelector('#offline-panel').hidden =
+    navigator.onLine;
+
+  if (!navigator.onLine) {
+    clearDeviceSession();
+    deviceButton.disabled = true;
+    deviceStatus.textContent = '오프라인 상태';
+    deviceMessage.textContent =
+      '인터넷 연결 후 다시 인증해 주세요.';
+    return;
+  }
+
+  if (currentSession) {
+    refreshDeviceStatus();
+  }
+}
+
+
+  window.addEventListener('online', updateNetworkStatus);
+  window.addEventListener('offline', updateNetworkStatus);
+  updateNetworkStatus();
 </script>
 </body>
 </html>

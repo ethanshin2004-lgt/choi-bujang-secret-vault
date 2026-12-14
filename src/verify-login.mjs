@@ -41,7 +41,34 @@ function verifiedConfig(config) {
 // checked-in judgeIssuer to its registered operator issuer before any attack.
 export function createLoginVerifier({ config, supabaseSecretKey, judgeKeySet,
   supabaseClient } = {}) {
-  const bound = verifiedConfig(config);
+  const isLocalTest =
+  process.env.VERCEL_ENV === 'development' &&
+  process.env.DEVICE_LOCAL_TEST === '1';
+
+let effectiveConfig = config;
+
+if (isLocalTest) {
+  const testUrl = new URL(process.env.SUPABASE_URL);
+
+if (
+    testUrl.href !== 'https://kkcttivbxuhsrkivovmz.supabase.co/'
+  ) {
+    throw new TypeError('invalid_test_database');
+  }
+
+  const issuer = `${testUrl.origin}/auth/v1`;
+
+  effectiveConfig = {
+    ...config,
+    identityProvider: {
+      issuer,
+      audience: 'authenticated',
+      jwksUrl: `${issuer}/.well-known/jwks.json`
+    }
+  };
+}
+
+const bound = verifiedConfig(effectiveConfig);
   if (!supabaseClient && (typeof supabaseSecretKey !== 'string'
       || !supabaseSecretKey.trim() || supabaseSecretKey !== supabaseSecretKey.trim())) {
     throw new TypeError('missing_supabase_secret_key');

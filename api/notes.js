@@ -1,3 +1,4 @@
+import { requireDeviceApproval } from '../src/device-auth.mjs';
 import { createClient } from '@supabase/supabase-js';
 import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
@@ -55,6 +56,12 @@ export default async function handler(req, res) {
         autoRefreshToken: false
       }
     });
+
+    if (!(await requireDeviceApproval(
+      supabase, identity, req, res
+    ))) {
+      return;
+    }
 
     // 메모 목록 조회
     if (req.method === 'GET') {

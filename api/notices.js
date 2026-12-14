@@ -1,4 +1,6 @@
-﻿import { readFileSync } from 'node:fs';
+import { createClient } from '@supabase/supabase-js';
+import { requireDeviceApproval } from '../src/device-auth.mjs';
+import { readFileSync } from 'node:fs';
 import { createLoginVerifier } from '../src/verify-login.mjs';
 
 const config = JSON.parse(
@@ -28,9 +30,10 @@ export default async function handler(req, res) {
     });
   }
 
+  const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SECRET_KEY;
 
-  if (!key) {
+  if (!url || !key) {
     return res.status(500).json({
       error: 'Server configuration error'
     });
@@ -52,6 +55,19 @@ export default async function handler(req, res) {
       return res.status(401).json({
         error: 'Invalid or expired login token'
       });
+    }
+
+    const supabase = createClient(url, key, {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false
+      }
+    });
+
+    if (!(await requireDeviceApproval(
+      supabase, identity, req, res
+    ))) {
+      return;
     }
 
     if (req.method !== 'GET') {
