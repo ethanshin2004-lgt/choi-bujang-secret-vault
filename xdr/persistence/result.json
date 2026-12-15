@@ -1,0 +1,155 @@
+{
+  "schema": "aleph.xdr.result.v1",
+  "moduleKey": "persistence",
+  "decisions": [
+    {
+      "alertId": "ps-01",
+      "action": "block",
+      "confidence": 0.95,
+      "reason": "Clear Persistence Indicator"
+    },
+    {
+      "alertId": "ps-02",
+      "action": "block",
+      "confidence": 0.95,
+      "reason": "Clear Persistence Indicator"
+    },
+    {
+      "alertId": "ps-03",
+      "action": "alert",
+      "confidence": 0.65,
+      "reason": "Suspicious Persistence Activity"
+    },
+    {
+      "alertId": "ps-04",
+      "action": "block",
+      "confidence": 0.95,
+      "reason": "Clear Persistence Indicator"
+    },
+    {
+      "alertId": "ps-05",
+      "action": "block",
+      "confidence": 0.95,
+      "reason": "Clear Persistence Indicator"
+    },
+    {
+      "alertId": "ps-06",
+      "action": "alert",
+      "confidence": 0.65,
+      "reason": "Suspicious Persistence Activity"
+    },
+    {
+      "alertId": "ps-07",
+      "action": "block",
+      "confidence": 0.95,
+      "reason": "Clear Persistence Indicator"
+    },
+    {
+      "alertId": "ps-08",
+      "action": "alert",
+      "confidence": 0.65,
+      "reason": "Suspicious Persistence Activity"
+    },
+    {
+      "alertId": "ps-09",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "Normal Persistence Activity"
+    },
+    {
+      "alertId": "ps-10",
+      "action": "alert",
+      "confidence": 0.65,
+      "reason": "Suspicious Persistence Activity"
+    },
+    {
+      "alertId": "ps-11",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "Normal Persistence Activity"
+    },
+    {
+      "alertId": "ps-12",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "Normal Persistence Activity"
+    },
+    {
+      "alertId": "ps-13",
+      "action": "alert",
+      "confidence": 0.65,
+      "reason": "Suspicious Persistence Activity"
+    },
+    {
+      "alertId": "ps-14",
+      "action": "alert",
+      "confidence": 0.65,
+      "reason": "Suspicious Persistence Activity"
+    },
+    {
+      "alertId": "ps-15",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "Normal Persistence Activity"
+    },
+    {
+      "alertId": "ps-16",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "Normal Persistence Activity"
+    },
+    {
+      "alertId": "ps-17",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "No persistence indicator"
+    },
+    {
+      "alertId": "ps-18",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "Normal Persistence Activity"
+    },
+    {
+      "alertId": "ps-19",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "Normal Persistence Activity"
+    },
+    {
+      "alertId": "ps-20",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "No persistence indicator"
+    },
+    {
+      "alertId": "ps-21",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "No persistence indicator"
+    },
+    {
+      "alertId": "ps-22",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "No persistence indicator"
+    },
+    {
+      "alertId": "ps-23",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "Normal Persistence Activity"
+    },
+    {
+      "alertId": "ps-24",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "No persistence indicator"
+    }
+  ],
+  "counts": {
+    "block": 5,
+    "alert": 6,
+    "record": 13
+  }
+}
