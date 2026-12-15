@@ -1,0 +1,167 @@
+{
+  "schema": "aleph.xdr.result.v1",
+  "moduleKey": "privilege",
+  "decisions": [
+    {
+      "alertId": "pv-01",
+      "action": "alert",
+      "confidence": 0.65,
+      "reason": "Suspicious Privilege Activity"
+    },
+    {
+      "alertId": "pv-02",
+      "action": "block",
+      "confidence": 0.95,
+      "reason": "Correlated Privilege Escalation"
+    },
+    {
+      "alertId": "pv-03",
+      "action": "alert",
+      "confidence": 0.65,
+      "reason": "Suspicious Privilege Activity"
+    },
+    {
+      "alertId": "pv-04",
+      "action": "block",
+      "confidence": 0.95,
+      "reason": "Clear Privilege Escalation"
+    },
+    {
+      "alertId": "pv-05",
+      "action": "block",
+      "confidence": 0.95,
+      "reason": "Clear Privilege Escalation"
+    },
+    {
+      "alertId": "pv-06",
+      "action": "alert",
+      "confidence": 0.65,
+      "reason": "Suspicious Privilege Activity"
+    },
+    {
+      "alertId": "pv-07",
+      "action": "alert",
+      "confidence": 0.65,
+      "reason": "Suspicious Privilege Activity"
+    },
+    {
+      "alertId": "pv-08",
+      "action": "alert",
+      "confidence": 0.65,
+      "reason": "Suspicious Privilege Activity"
+    },
+    {
+      "alertId": "pv-09",
+      "action": "block",
+      "confidence": 0.95,
+      "reason": "Clear Privilege Escalation"
+    },
+    {
+      "alertId": "pv-10",
+      "action": "record",
+      "confidence": 0.35,
+      "reason": "Unconfirmed Privilege Event"
+    },
+    {
+      "alertId": "pv-11",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "Normal Account Activity"
+    },
+    {
+      "alertId": "pv-12",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "Normal Account Activity"
+    },
+    {
+      "alertId": "pv-13",
+      "action": "record",
+      "confidence": 0.35,
+      "reason": "Unconfirmed Privilege Event"
+    },
+    {
+      "alertId": "pv-14",
+      "action": "record",
+      "confidence": 0.35,
+      "reason": "Unconfirmed Privilege Event"
+    },
+    {
+      "alertId": "pv-15",
+      "action": "alert",
+      "confidence": 0.65,
+      "reason": "Suspicious Privilege Activity"
+    },
+    {
+      "alertId": "pv-16",
+      "action": "record",
+      "confidence": 0.35,
+      "reason": "Unconfirmed Privilege Event"
+    },
+    {
+      "alertId": "pv-17",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "Normal Account Activity"
+    },
+    {
+      "alertId": "pv-18",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "No privilege indicator"
+    },
+    {
+      "alertId": "pv-19",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "No privilege indicator"
+    },
+    {
+      "alertId": "pv-20",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "No privilege indicator"
+    },
+    {
+      "alertId": "pv-21",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "No privilege indicator"
+    },
+    {
+      "alertId": "pv-22",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "No privilege indicator"
+    },
+    {
+      "alertId": "pv-23",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "No privilege indicator"
+    },
+    {
+      "alertId": "pv-24",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "No privilege indicator"
+    },
+    {
+      "alertId": "pv-25",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "No privilege indicator"
+    },
+    {
+      "alertId": "pv-26",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "No privilege indicator"
+    }
+  ],
+  "counts": {
+    "block": 4,
+    "alert": 6,
+    "record": 16
+  }
+}
