@@ -16,9 +16,9 @@
     },
     {
       "alertId": "wi-03",
-      "action": "alert",
-      "confidence": 0.65,
-      "reason": "Path Traversal Suspicion"
+      "action": "block",
+      "confidence": 0.9,
+      "reason": "Path Traversal"
     },
     {
       "alertId": "wi-04",
@@ -40,15 +40,15 @@
     },
     {
       "alertId": "wi-07",
-      "action": "alert",
-      "confidence": 0.65,
-      "reason": "Path Traversal Suspicion"
+      "action": "block",
+      "confidence": 0.9,
+      "reason": "Path Traversal"
     },
     {
       "alertId": "wi-08",
-      "action": "alert",
-      "confidence": 0.65,
-      "reason": "T1190 Web Injection Suspicion"
+      "action": "block",
+      "confidence": 0.9,
+      "reason": "SQL Injection"
     },
     {
       "alertId": "wi-09",
@@ -160,8 +160,8 @@
     }
   ],
   "counts": {
-    "block": 4,
-    "alert": 13,
+    "block": 7,
+    "alert": 10,
     "record": 9
   }
 }

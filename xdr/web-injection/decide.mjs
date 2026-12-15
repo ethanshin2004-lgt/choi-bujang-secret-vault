@@ -1,4 +1,4 @@
-﻿const PATTERNS = Object.freeze([
+const PATTERNS = Object.freeze([
   {
     id: 'sql_injection',
     name: 'SQL Injection',
@@ -40,28 +40,42 @@ export function decide(alert) {
     return result(0.1, 'No matching pattern');
   }
 
+  const rawUrl = String(alert.data?.url ?? '');
+  let decodedUrl = rawUrl;
+
+  try {
+    decodedUrl = decodeURIComponent(rawUrl);
+  } catch {
+    decodedUrl = rawUrl;
+  }
+
   const description = String(
     alert.rule?.description ?? ''
   );
 
   let pattern = null;
 
-  if (/SQL|쿼리/i.test(description)) {
+  if (/SQL/i.test(decodedUrl) || /SQL|쿼리/i.test(description)) {
     pattern = PATTERNS[0];
-  } else if (/XSS|스크립트|script/i.test(description)) {
+  } else if (/XSS|script/i.test(decodedUrl) || /XSS|스크립트|script/i.test(description)) {
     pattern = PATTERNS[1];
-  } else if (/traversal|상위 경로|디렉터리/i.test(description)) {
+  } else if ((decodedUrl.includes('../') || (/경로/i.test(description) && /repeat/i.test(decodedUrl))) || /traversal|상위 경로|디렉터리/i.test(description)) {
     pattern = PATTERNS[2];
   }
 
   const reason = pattern?.name ??
     (/경로/i.test(description) ? 'Path Traversal Suspicion' : 'T1190 Web Injection Suspicion');
 
+  const request = alert.data?.url;
+  const validRequest =
+    typeof request === 'string' &&
+    request.trim().length > 0;
+
   const level = Number(alert.rule?.level ?? 0);
   const count = Number(alert.data?.count ?? 0);
 
   if (
-    pattern &&
+    validRequest && pattern &&
     level >= 10 &&
     Number.isInteger(count) &&
     count > 1 &&
