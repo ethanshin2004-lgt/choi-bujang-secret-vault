@@ -1,14 +1,14 @@
 import { createClient } from '@supabase/supabase-js';
 import { readFileSync } from 'node:fs';
-import { createLoginVerifier } from '../../src/verify-login.mjs';
+import { randomUUID } from 'node:crypto';
+import { createLoginVerifier } from '../verify-login.mjs';
 
 import {
-  createDeviceAuthenticationOptions,
-  verifyDeviceAuthentication,
+  createDeviceRegistrationOptions,
+  verifyDeviceRegistration,
   saveDeviceChallenge,
-  consumeDeviceChallenge,
-  issueDeviceSession
-} from '../../src/device-auth.mjs';
+  consumeDeviceChallenge
+} from '../device-auth.mjs';
 
 const config = JSON.parse(
   readFileSync(
@@ -64,7 +64,7 @@ export default async function handler(req, res) {
 
     if (identity.kind !== 'student') {
       return res.status(403).json({
-        error: 'Device authentication unavailable'
+        error: 'Device registration unavailable'
       });
     }
 
@@ -78,32 +78,15 @@ export default async function handler(req, res) {
     const { action, challengeId, response } = req.body || {};
 
     if (action === 'options') {
-      const { data, error } = await supabase
-        .from('device_approvals')
-        .select('credential_id, status, approved_at')
-        .eq('owner_id', identity.userId)
-        .eq('status', 'approved');
-
-      if (error) {
-        return res.status(500).json({
-          error: 'Device lookup failed'
-        });
-      }
-
-      const options =
-        await createDeviceAuthenticationOptions(data);
-
-      if (!options) {
-        return res.status(403).json({
-          error: 'No approved device'
-        });
-      }
+      const options = await createDeviceRegistrationOptions(
+        identity.userId
+      );
 
       const id = await saveDeviceChallenge(
         supabase,
         identity.userId,
         options.challenge,
-        'authentication',
+        'registration',
         authorization
       );
 
@@ -114,10 +97,9 @@ export default async function handler(req, res) {
     }
 
     if (action === 'verify') {
-      if (typeof challengeId !== 'string' ||
-          typeof response?.id !== 'string') {
+      if (typeof challengeId !== 'string' || !response) {
         return res.status(400).json({
-          error: 'Invalid authentication request'
+          error: 'Invalid registration request'
         });
       }
 
@@ -125,7 +107,7 @@ export default async function handler(req, res) {
         supabase,
         identity.userId,
         challengeId,
-        'authentication',
+        'registration',
         authorization
       );
 
@@ -135,67 +117,49 @@ export default async function handler(req, res) {
         });
       }
 
-      const { data: device, error } = await supabase
-        .from('device_approvals')
-        .select('*')
-        .eq('owner_id', identity.userId)
-        .eq('credential_id', response.id)
-        .eq('status', 'approved')
-        .maybeSingle();
-
-      if (error || !device) {
-        return res.status(403).json({
-          error: 'Device not approved'
-        });
-      }
-
-      const info = await verifyDeviceAuthentication(
+      const info = await verifyDeviceRegistration(
         response,
-        challenge,
-        device
+        challenge
       );
 
       if (!info) {
         return res.status(403).json({
-          error: 'Device authentication failed'
+          error: 'Device verification failed'
         });
       }
 
-      const updated = await supabase
+      const { credential } = info;
+
+      const { error } = await supabase
         .from('device_approvals')
-        .update({
-          counter: info.newCounter,
-          backed_up: info.credentialBackedUp
-        })
-        .eq('id', device.id)
-        .eq('owner_id', identity.userId)
-        .eq('status', 'approved')
-        .eq('counter', device.counter)
-        .select('*')
-        .maybeSingle();
+        .insert({
+          id: randomUUID(),
+          owner_id: identity.userId,
+          credential_id: credential.id,
+          public_key: Buffer.from(
+            credential.publicKey
+          ).toString('base64url'),
+          counter: credential.counter,
+          device_type: info.credentialDeviceType,
+          backed_up: info.credentialBackedUp,
+          status: 'pending'
+        });
 
-      if (updated.error || !updated.data) {
-        return res.status(403).json({
-          error: 'Device state changed'
+      if (error) {
+        if (error.code === '23505') {
+          return res.status(409).json({
+            error: 'Credential already registered'
+          });
+        }
+
+        return res.status(500).json({
+          error: 'Device registration failed'
         });
       }
 
-      const session = await issueDeviceSession(
-        supabase,
-        identity.userId,
-        updated.data,
-        authorization
-      );
-
-      if (!session) {
-        return res.status(403).json({
-          error: 'Device session denied'
-        });
-      }
-
-      return res.status(200).json({
-        status: 'authenticated',
-        ...session
+      return res.status(201).json({
+        status: 'pending',
+        message: 'Administrator approval required'
       });
     }
 
@@ -205,7 +169,7 @@ export default async function handler(req, res) {
 
   } catch {
     return res.status(500).json({
-      error: 'Device authentication error'
+      error: 'Device registration error'
     });
   }
 }

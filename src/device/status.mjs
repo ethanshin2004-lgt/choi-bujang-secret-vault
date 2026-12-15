@@ -1,11 +1,11 @@
 import { createClient } from '@supabase/supabase-js';
 import { readFileSync } from 'node:fs';
-import { createLoginVerifier } from '../../src/verify-login.mjs';
+import { createLoginVerifier } from '../verify-login.mjs';
 
 import {
   isApprovedDevice,
   verifyDeviceSession
-} from '../../src/device-auth.mjs';
+} from '../device-auth.mjs';
 
 const config = JSON.parse(
   readFileSync(
