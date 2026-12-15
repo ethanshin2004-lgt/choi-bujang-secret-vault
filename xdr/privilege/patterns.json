@@ -1,0 +1,30 @@
+﻿{
+  "schema": "supernova.xdr.patterns.v1",
+  "moduleKey": "privilege",
+  "patterns": [
+    {
+      "id": "admin_group_addition",
+      "name": "Unexpected Administrator Group Addition",
+      "condition": "Unexpected account addition to an administrator group.",
+      "evidence": "MITRE ATT&CK T1078"
+    },
+    {
+      "id": "admin_command",
+      "name": "Suspicious Administrative Command",
+      "condition": "Unexpected administrative command execution or elevated session.",
+      "evidence": "MITRE ATT&CK T1068, T1078"
+    },
+    {
+      "id": "unusual_time",
+      "name": "Unusual Privileged Activity",
+      "condition": "Unexpected privileged activity outside normal working hours.",
+      "evidence": "MITRE ATT&CK T1078"
+    },
+    {
+      "id": "combined_privilege",
+      "name": "Combined Privilege Escalation Indicators",
+      "condition": "Administrator group changes combined with unexpected privileged activity.",
+      "evidence": "MITRE ATT&CK T1068, T1078"
+    }
+  ]
+}

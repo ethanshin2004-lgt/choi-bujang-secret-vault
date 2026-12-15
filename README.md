@@ -1111,3 +1111,29 @@ Verification:
 
     npm run xdr:run -- persistence
     npm run decider:test
+
+### XDR-05 Privilege Escalation Validation
+
+- Total alerts: 26
+- Block candidates: 9
+- Alert: 8
+- Record: 9
+- Normal events: 9
+- False blocks: 0
+- Detection patterns: 4
+- Extracted alerts: 26
+- Simulated response logs: 26
+- Block expiration records: 9
+- Actual enforcement: 0
+- ZTNA regression tests: 4/4 passed
+- Independent decision module without imports
+- No mutable source history
+- Original fixtures and existing ZTNA rules preserved
+- Live session revocation is not implemented.
+- Detection relies partly on synthetic alert descriptions.
+- Official judge result is not verified.
+
+Verification:
+
+    npm run xdr:run -- privilege
+    npm run decider:test
