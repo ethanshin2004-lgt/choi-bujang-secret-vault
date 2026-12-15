@@ -1,4 +1,4 @@
-﻿# BYTE BACK 방어전 시작 틀 R5
+# BYTE BACK 방어전 시작 틀 R5
 
 이 저장소는 1단계에서 학생 본인이 GitHub 저장소와 Vercel 배포를 만드는 출발점입니다. 포함된 메모 네 건은 가상 자료입니다. 실제 학생 자료, 토큰, 비밀키를 넣지 마세요.
 
@@ -852,3 +852,122 @@ backup-before-step12
 
 실제 HTTP 검증과 로컬 시험 및 공식 심판 결과는
 서로 구분하여 관리한다.
+
+### ALEPH SDP 엔진 출처 및 학생 구현 범위
+
+| 구분 | 출처 및 구현 범위 |
+|---|---|
+| 제공 엔진 | ALEPH SDP 엔진 |
+| 공식 심판 | ALEPH 운영 측 제공 시스템 |
+| 엔진 계약 | student-kit/sdp-core/decision-contract.mjs |
+| 계약 참조 문서 | docs/DECIDER_REQUEST.md, docs/DETECT_EVENTS.md |
+| 학생 판정기 | src/decider.mjs, src/resources.mjs |
+| 학생 탐지 규칙 | src/detect.mjs |
+| 학생 접속 앱 | public/index.html, api/device/ |
+| 학생 자료실 | api/notes.js, api/notes/[id].js |
+| 학생 자료 복구 | api/restore.js, src/restore-note.mjs |
+| 학생 탈환 작전실 | src/operations.mjs, api/operations.js |
+| 로컬 자기 점검 | src/attack-check.mjs, scripts/operations-check.mjs |
+
+ALEPH SDP 엔진은 운영 측에서 제공하는 시스템이며
+학생이 직접 개발한 엔진이 아니다.
+
+학생 저장소에는 실제 운영 엔진 본체가 포함되어 있지 않다.
+학생은 제공된 계약을 기준으로 판정기, 탐지 규칙,
+접속 앱, 자료실, 복구 기능 및 작전실을 구현했다.
+
+로컬 fixture와 XDR 연습 실행기는 실제 운영 엔진이나
+공식 심판을 대체하지 않는다.
+
+### 검사 기준 커밋
+
+- 검사 기준: 9dc72616ff15
+- 전체 SHA: 9dc72616ff15830ecc8d7ebee01d392ca3226970
+- 저장소: https://github.com/ethanshin2004-lgt/choi-bujang-secret-vault
+- 배포 주소: https://choi-bujang-secret-vault-roan.vercel.app
+
+다음 절차는 지정된 검사 기준 커밋을 별도 폴더에서
+재현하기 위한 학생 애플리케이션의 운영 절차이다.
+
+#### 1. 설치 (Install)
+
+Node.js 22.x, npm, Git을 준비한다.
+
+```powershell
+git clone https://github.com/ethanshin2004-lgt/choi-bujang-secret-vault.git supernova-step12-review
+cd supernova-step12-review
+git checkout --detach 9dc72616ff15
+git rev-parse HEAD
+npm install
+```
+
+운영 환경의 인증 설정 및 서버 전용 비밀값은
+공식 서비스 설정 화면에서 관리한다.
+
+#### 2. 실행 (Run)
+
+```powershell
+npm run build -- --local
+npm run decider:test
+npm run detect:test
+npm run fixture:7
+npm run test:r5
+npm run test:restore
+node --test test/device-auth.test.mjs
+node --test test/operations.test.mjs
+node scripts/operations-check.mjs
+```
+
+제출 설명 파일은 공식 제출 절차에 따라 로컬에서 준비한다.
+bundle-notes.json은 Git에 커밋하지 않는다.
+
+```powershell
+npm run bundle
+```
+
+운영 웹 애플리케이션은 Vercel에서 실행한다.
+운영 빌드 명령은 npm run build이며 출력 폴더는 public이다.
+
+정상 요청과 거부 요청의 결과를 구분한다.
+실행하지 않은 점검은 not_run으로 기록한다.
+
+#### 3. 중지 (Stop)
+
+실행 중인 로컬 검증 명령은 Ctrl+C로 중지한다.
+완료된 단위 시험은 별도 종료 작업이 필요하지 않다.
+
+웹 애플리케이션에서는 로그아웃하고 보호 자료를 닫는다.
+운영 배포의 중지 여부는 권한 있는 관리자가 결정한다.
+
+ALEPH SDP 엔진 자체의 중지는 운영 측 관리 범위이며
+학생 애플리케이션의 종료와 구분한다.
+
+#### 4. 복구 (Recovery)
+
+복구 전 현재 작업 상태와 변경 내용을 확인한다.
+
+```powershell
+git status
+git diff
+git log -5 --oneline
+```
+
+별도의 복구용 작업 폴더에서 지정 커밋을 확인한다.
+
+```powershell
+git worktree add --detach ../supernova-step12-recovery 9dc72616ff15
+cd ../supernova-step12-recovery
+npm install
+npm run build -- --local
+npm run decider:test
+npm run detect:test
+```
+
+운영 장애 시 Vercel에서 이전 정상 배포를 확인하고
+검증된 배포로 복구한다.
+
+기존 데이터베이스와 사용자 자료는 임의로 삭제하지 않는다.
+비밀번호, 토큰, 개인키 및 서버 전용 키는 문서에 기록하지 않는다.
+
+실제 ALEPH SDP 엔진의 설치, 실행, 중지 및 복구는
+운영 측 관리 절차에 따르며 학생 저장소에서는 수행하지 않는다.

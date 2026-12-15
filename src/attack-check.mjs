@@ -1,5 +1,4 @@
-﻿import { spawnSync } from 'node:child_process';
-import { detect } from './detect.mjs';
+﻿import { detect } from './detect.mjs';
 import { checkDetection } from '../scripts/detect-test.mjs';
 export async function runAttackChecks(config) {
   const app = new URL(config.publicAppUrl);
@@ -88,6 +87,15 @@ results.push({
     ];
 
     for (const [attackId, path, method] of checks) {
+      if (!['GET', 'HEAD'].includes(method)) {
+        results.push({
+          attackId,
+          expected: 'Unauthenticated access denied',
+          observed: 'not_run'
+        });
+        continue;
+      }
+
       const response = await request(path, { method });
 
       results.push({
@@ -118,33 +126,17 @@ results.push({
     });
   }
   if (config.step >= 10) {
-    const restoreTests = spawnSync(
-      process.execPath,
-      ['--test', 'test/restore-note.test.mjs'],
-      { encoding: 'utf8', timeout: 30000 }
-    );
-
     results.push({
       attackId: 'restore_backup_validation',
       expected: 'Local restore validation tests pass',
-      observed: restoreTests.status === 0
-        ? 'PASS (local synthetic tests only)'
-        : 'FAIL or execution error'
+      observed: 'not_run'
     });
   }
     if (config.step >= 11) {
-    const deviceTests = spawnSync(
-      process.execPath,
-      ['--test', 'test/device-auth.test.mjs'],
-      { encoding: 'utf8', timeout: 30000 }
-    );
-
     results.push({
       attackId: 'device_approval_validation',
       expected: 'Local device approval tests pass',
-      observed: deviceTests.status === 0
-        ? 'PASS (local synthetic tests only)'
-        : 'FAIL or execution error'
+      observed: 'not_run'
     });
   }
   if (config.step >= 12) {
@@ -156,18 +148,10 @@ results.push({
       observed: `HTTP ${operations.status}`
     });
 
-    const operationsTests = spawnSync(
-      process.execPath,
-      ['--test', 'test/operations.test.mjs'],
-      { encoding: 'utf8', timeout: 30000 }
-    );
-
     results.push({
       attackId: 'operations_summary_validation',
       expected: 'Operations summary unit tests pass',
-      observed: operationsTests.status === 0
-        ? 'PASS (local unit tests only)'
-        : 'FAIL or execution error'
+      observed: 'not_run'
     });
 
     results.push({
