@@ -1,4 +1,11 @@
-﻿function result(confidence, reason) {
+﻿const PATTERNS = Object.freeze({
+  large: 'Large External Transfer',
+  repeated: 'Repeated External Transfer',
+  archive: 'After Hours Archive Transfer',
+  bulk: 'Unusual Bulk File Transfer'
+});
+
+function result(confidence, reason) {
   return {
     action: confidence >= 0.85
       ? 'block'
@@ -41,20 +48,26 @@ export function decide(alert) {
   const tagged =
     tags.includes('T1041') || tags.includes('T1048');
 
-  if (!tagged && level <= 3) {
-    return result(0.1, 'Normal Activity');
+  if (!tagged || level <= 3) {
+    return result(0.1, 'Normal Transfer');
   }
 
-  const suspiciousContext =
+  const unusual =
     /처음 보는|평소와 다른|평소에 쓰지 않던|외부 주소|시간 밖|반복|연속/i.test(description);
+
+  const archive =
+    /압축|archive|zip/i.test(description);
+
+  const afterHours =
+    /시간 밖|업무 외|야간|새벽/i.test(description);
 
   const failed =
     /전송이 실패|외부 전송은 아직 없습니다/i.test(description);
 
-  const normalContext =
+  const normal =
     /수업 자료 주소|평소 목적지|정상 동기화/i.test(description);
 
-  if (normalContext && level <= 3) {
+  if (normal && level <= 3) {
     return result(0.1, 'Normal Transfer');
   }
 
@@ -62,14 +75,27 @@ export function decide(alert) {
     return result(0.55, 'Unconfirmed Transfer');
   }
 
-  if (tagged && suspiciousContext && !normalContext &&
-      level >= 10 && bytes > 0) {
-    return result(0.9, 'Suspected Data Exfiltration');
+  if (level >= 10 && unusual) {
+    if (archive && afterHours) {
+      return result(0.95, PATTERNS.archive);
+    }
+
+    if (count > 1) {
+      return result(0.95, PATTERNS.repeated);
+    }
+
+    if (files > 1 && bytes > 0) {
+      return result(0.9, PATTERNS.bulk);
+    }
+
+    if (bytes > 0) {
+      return result(0.9, PATTERNS.large);
+    }
   }
 
-  if (tagged && (level >= 5 || suspiciousContext)) {
-    return result(0.65, 'Suspicious Transfer');
+  if (level >= 5 || unusual) {
+    return result(0.65, PATTERNS.large);
   }
 
-  return result(0.1, 'Normal Activity');
+  return result(0.1, 'Normal Transfer');
 }

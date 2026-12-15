@@ -1137,3 +1137,30 @@ Verification:
 
     npm run xdr:run -- privilege
     npm run decider:test
+
+### XDR-06 Data Exfiltration Validation
+
+- Total alerts: 30
+- Block candidates: 10
+- Alert: 10
+- Record: 10
+- Normal events: 10
+- False blocks: 0
+- Detection patterns: 4
+- MITRE ATT&CK: T1041, T1048
+- Extracted alerts: 30
+- Simulated response logs: 30
+- Block expiration records: 10
+- Actual enforcement: 0
+- ZTNA regression tests: 4/4 passed
+- Independent decision module without imports
+- Original fixtures and existing ZTNA rules preserved
+- Live destination blocking is not implemented.
+- Detection relies partly on synthetic alert descriptions.
+- Historical transfer baselines are not implemented.
+- Official judge result is not verified.
+
+Verification:
+
+    npm run xdr:run -- exfiltration
+    npm run decider:test

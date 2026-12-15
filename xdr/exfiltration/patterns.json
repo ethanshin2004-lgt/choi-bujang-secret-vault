@@ -1,0 +1,30 @@
+﻿{
+  "schema": "supernova.xdr.patterns.v1",
+  "moduleKey": "exfiltration",
+  "patterns": [
+    {
+      "id": "large_external_transfer",
+      "name": "Large External Transfer",
+      "condition": "Large data transfer to an unfamiliar external destination.",
+      "evidence": "MITRE ATT&CK T1048"
+    },
+    {
+      "id": "repeated_external_transfer",
+      "name": "Repeated External Transfer",
+      "condition": "Repeated unusual transfers to an external destination.",
+      "evidence": "MITRE ATT&CK T1041, T1048"
+    },
+    {
+      "id": "after_hours_archive",
+      "name": "After Hours Archive Transfer",
+      "condition": "Unexpected archive transfer outside normal working hours.",
+      "evidence": "MITRE ATT&CK T1048"
+    },
+    {
+      "id": "unusual_bulk_transfer",
+      "name": "Unusual Bulk File Transfer",
+      "condition": "Unusual bulk file transfer to an unfamiliar destination.",
+      "evidence": "MITRE ATT&CK T1041, T1048"
+    }
+  ]
+}

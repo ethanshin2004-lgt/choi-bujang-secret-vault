@@ -6,73 +6,73 @@
       "alertId": "ex-01",
       "action": "block",
       "confidence": 0.9,
-      "reason": "Suspected Data Exfiltration"
+      "reason": "Unusual Bulk File Transfer"
     },
     {
       "alertId": "ex-02",
       "action": "block",
-      "confidence": 0.9,
-      "reason": "Suspected Data Exfiltration"
+      "confidence": 0.95,
+      "reason": "After Hours Archive Transfer"
     },
     {
       "alertId": "ex-03",
       "action": "block",
-      "confidence": 0.9,
-      "reason": "Suspected Data Exfiltration"
+      "confidence": 0.95,
+      "reason": "Repeated External Transfer"
     },
     {
       "alertId": "ex-04",
       "action": "block",
       "confidence": 0.9,
-      "reason": "Suspected Data Exfiltration"
+      "reason": "Unusual Bulk File Transfer"
     },
     {
       "alertId": "ex-05",
       "action": "block",
       "confidence": 0.9,
-      "reason": "Suspected Data Exfiltration"
+      "reason": "Unusual Bulk File Transfer"
     },
     {
       "alertId": "ex-06",
       "action": "block",
-      "confidence": 0.9,
-      "reason": "Suspected Data Exfiltration"
+      "confidence": 0.95,
+      "reason": "Repeated External Transfer"
     },
     {
       "alertId": "ex-07",
       "action": "block",
       "confidence": 0.9,
-      "reason": "Suspected Data Exfiltration"
+      "reason": "Unusual Bulk File Transfer"
     },
     {
       "alertId": "ex-08",
       "action": "block",
       "confidence": 0.9,
-      "reason": "Suspected Data Exfiltration"
+      "reason": "Unusual Bulk File Transfer"
     },
     {
       "alertId": "ex-09",
       "action": "block",
-      "confidence": 0.9,
-      "reason": "Suspected Data Exfiltration"
+      "confidence": 0.95,
+      "reason": "Repeated External Transfer"
     },
     {
       "alertId": "ex-10",
       "action": "block",
       "confidence": 0.9,
-      "reason": "Suspected Data Exfiltration"
+      "reason": "Unusual Bulk File Transfer"
     },
     {
       "alertId": "ex-11",
       "action": "alert",
       "confidence": 0.65,
-      "reason": "Suspicious Transfer"
+      "reason": "Large External Transfer"
     },
     {
       "alertId": "ex-12",
       "action": "alert",
       "confidence": 0.65,
-      "reason": "Suspicious Transfer"
+      "reason": "Large External Transfer"
     },
     {
       "alertId": "ex-13",
@@ -84,25 +84,25 @@
       "alertId": "ex-14",
       "action": "alert",
       "confidence": 0.65,
-      "reason": "Suspicious Transfer"
+      "reason": "Large External Transfer"
     },
     {
       "alertId": "ex-15",
       "action": "alert",
       "confidence": 0.65,
-      "reason": "Suspicious Transfer"
+      "reason": "Large External Transfer"
     },
     {
       "alertId": "ex-16",
       "action": "alert",
       "confidence": 0.65,
-      "reason": "Suspicious Transfer"
+      "reason": "Large External Transfer"
     },
     {
       "alertId": "ex-17",
       "action": "alert",
       "confidence": 0.65,
-      "reason": "Suspicious Transfer"
+      "reason": "Large External Transfer"
     },
     {
       "alertId": "ex-18",
@@ -114,25 +114,25 @@
       "alertId": "ex-19",
       "action": "alert",
       "confidence": 0.65,
-      "reason": "Suspicious Transfer"
+      "reason": "Large External Transfer"
     },
     {
       "alertId": "ex-20",
       "action": "alert",
       "confidence": 0.65,
-      "reason": "Suspicious Transfer"
+      "reason": "Large External Transfer"
     },
     {
       "alertId": "ex-21",
       "action": "record",
       "confidence": 0.1,
-      "reason": "Normal Activity"
+      "reason": "Normal Transfer"
     },
     {
       "alertId": "ex-22",
       "action": "record",
       "confidence": 0.1,
-      "reason": "Normal Activity"
+      "reason": "Normal Transfer"
     },
     {
       "alertId": "ex-23",
@@ -144,43 +144,43 @@
       "alertId": "ex-24",
       "action": "record",
       "confidence": 0.1,
-      "reason": "Normal Activity"
+      "reason": "Normal Transfer"
     },
     {
       "alertId": "ex-25",
       "action": "record",
       "confidence": 0.1,
-      "reason": "Normal Activity"
+      "reason": "Normal Transfer"
     },
     {
       "alertId": "ex-26",
       "action": "record",
       "confidence": 0.1,
-      "reason": "Normal Activity"
+      "reason": "Normal Transfer"
     },
     {
       "alertId": "ex-27",
       "action": "record",
       "confidence": 0.1,
-      "reason": "Normal Activity"
+      "reason": "Normal Transfer"
     },
     {
       "alertId": "ex-28",
       "action": "record",
       "confidence": 0.1,
-      "reason": "Normal Activity"
+      "reason": "Normal Transfer"
     },
     {
       "alertId": "ex-29",
       "action": "record",
       "confidence": 0.1,
-      "reason": "Normal Activity"
+      "reason": "Normal Transfer"
     },
     {
       "alertId": "ex-30",
       "action": "record",
       "confidence": 0.1,
-      "reason": "Normal Activity"
+      "reason": "Normal Transfer"
     }
   ],
   "counts": {
