@@ -1,0 +1,29 @@
+﻿{
+  "schema": "supernova.xdr.patterns.v1",
+  "moduleKey": "web-injection",
+  "reference": {
+    "framework": "MITRE ATT&CK",
+    "technique": "T1190",
+    "url": "https://attack.mitre.org/techniques/T1190/"
+  },
+  "patterns": [
+    {
+      "id": "sql_injection",
+      "name": "SQL Injection",
+      "condition": "Web request alerts containing abnormal SQL syntax in request parameters.",
+      "evidence": "MITRE ATT&CK T1190 - Exploit Public-Facing Application"
+    },
+    {
+      "id": "script_injection",
+      "name": "Script Injection",
+      "condition": "Web request alerts indicating unexpected script tags in input parameters.",
+      "evidence": "MITRE ATT&CK T1190 - Exploit Public-Facing Application"
+    },
+    {
+      "id": "path_traversal",
+      "name": "Path Traversal",
+      "condition": "Web request alerts indicating repeated parent-directory traversal.",
+      "evidence": "MITRE ATT&CK T1190 - Exploit Public-Facing Application"
+    }
+  ]
+}

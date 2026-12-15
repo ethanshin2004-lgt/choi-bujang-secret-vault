@@ -1004,3 +1004,50 @@ npm run detect:test
 합성 경보의 자동 차단 판단 10건과 만료 시각 기록 10건을 검증했다. 실제 ZTNA 연동은 공식 연동 계약이 확인되지 않아 미완료 상태이다.
 기존 12단계 판정기와 설정 및 원본 fixture를 변경하지 않았다.
 위 시험 결과는 로컬 합성 경보 검증이며 공식 심판 결과가 아니다.
+
+## XDR-02 Web Injection Detection
+
+### Implementation
+
+- Module: xdr/web-injection
+- Reference: MITRE ATT&CK T1190
+- read-alerts.mjs: Extracts five approved alert fields.
+- patterns.json: Defines three detection patterns.
+- decide.mjs: Independent offline decision function.
+- respond.mjs: Simulated response and audit logging.
+
+### Local Verification
+
+| Item | Result |
+|---|---|
+| Total alerts | 26 |
+| Block candidates | 4 |
+| Alert | 13 |
+| Record | 9 |
+| Normal-event false blocks | 0 |
+| Result/log mismatches | 0 |
+| Response log entries | 26 |
+| Block expiration entries | 4 |
+| Existing ZTNA regression tests | 4/4 |
+
+### Response Policy
+
+- Block confidence: 0.85 or higher.
+- Alert confidence: 0.50 or higher.
+- Record confidence: below 0.50.
+- Simulated block expiration: 300 seconds.
+- Uncertain detection patterns remain alerts.
+- Existing ZTNA rules and original fixtures are preserved.
+
+### Limitations
+
+- Responses operate in simulation mode.
+- Actual enforcement is disabled.
+- Live ZTNA deny-rule integration is not implemented.
+- Results are based on synthetic fixture testing.
+- Official bonus evaluation has not been verified.
+
+### Verification Commands
+
+    npm run xdr:run -- web-injection
+    npm run decider:test
