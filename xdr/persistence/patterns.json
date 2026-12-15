@@ -1,0 +1,30 @@
+﻿{
+  "schema": "supernova.xdr.patterns.v1",
+  "moduleKey": "persistence",
+  "patterns": [
+    {
+      "id": "unsigned_service",
+      "name": "Unsigned Service Persistence",
+      "condition": "New or modified service with an unsigned executable or unexpected registration.",
+      "evidence": "MITRE ATT&CK T1543"
+    },
+    {
+      "id": "scheduled_task",
+      "name": "Suspicious Scheduled Task",
+      "condition": "Unexpected scheduled task associated with suspicious executable or execution time.",
+      "evidence": "MITRE ATT&CK T1053"
+    },
+    {
+      "id": "startup_entry",
+      "name": "Suspicious Startup Entry",
+      "condition": "Unexpected program added to the startup folder.",
+      "evidence": "MITRE ATT&CK T1547.001"
+    },
+    {
+      "id": "combined_persistence",
+      "name": "Combined Persistence Indicators",
+      "condition": "Multiple persistence indicators associated with the same executable.",
+      "evidence": "MITRE ATT&CK T1543, T1053, T1547.001"
+    }
+  ]
+}

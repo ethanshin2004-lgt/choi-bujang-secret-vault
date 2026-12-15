@@ -1086,3 +1086,28 @@ npm run detect:test
 - Independent decision module without imports
 - Detection coverage remains incomplete.
 - Official judge result is not verified.
+
+### XDR-04 Persistence Validation
+
+- Total alerts: 24
+- Block candidates: 8
+- Alert: 8
+- Record: 8
+- Normal events: 8
+- False blocks: 0
+- Detection patterns: 4
+- Extracted alerts: 24
+- Simulated response logs: 24
+- Block expiration records: 8
+- Actual enforcement: 0
+- ZTNA regression tests: 4/4 passed
+- Independent decision module without imports
+- Original fixtures and existing ZTNA rules preserved
+- Live device isolation is not implemented.
+- Detection relies partly on synthetic alert descriptions.
+- Official judge result is not verified.
+
+Verification:
+
+    npm run xdr:run -- persistence
+    npm run decider:test
