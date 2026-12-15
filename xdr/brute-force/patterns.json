@@ -1,0 +1,23 @@
+﻿{
+  "schema": "supernova.xdr.patterns.v1",
+  "moduleKey": "brute-force",
+  "reference": {
+    "framework": "MITRE ATT&CK",
+    "technique": "T1110",
+    "url": "https://attack.mitre.org/techniques/T1110/"
+  },
+  "patterns": [
+    {
+      "id": "repeated_login_failures",
+      "name": "Repeated Login Failures",
+      "condition": "Repeated authentication failures associated with the same source and account.",
+      "evidence": "MITRE ATT&CK T1110.001 Password Guessing"
+    },
+    {
+      "id": "multi_account_failures",
+      "name": "Multi-account Login Failures",
+      "condition": "Repeated authentication failures involving multiple accounts from a common source.",
+      "evidence": "MITRE ATT&CK T1110.003 Password Spraying"
+    }
+  ]
+}

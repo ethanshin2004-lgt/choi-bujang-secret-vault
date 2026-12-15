@@ -1,0 +1,179 @@
+{
+  "schema": "aleph.xdr.result.v1",
+  "moduleKey": "brute-force",
+  "decisions": [
+    {
+      "alertId": "bf-01",
+      "action": "alert",
+      "confidence": 0.65,
+      "reason": "Repeated Login Failures"
+    },
+    {
+      "alertId": "bf-02",
+      "action": "alert",
+      "confidence": 0.65,
+      "reason": "Multi-account Login Failures"
+    },
+    {
+      "alertId": "bf-03",
+      "action": "alert",
+      "confidence": 0.65,
+      "reason": "Multi-account Login Failures"
+    },
+    {
+      "alertId": "bf-04",
+      "action": "alert",
+      "confidence": 0.65,
+      "reason": "Repeated Login Failures"
+    },
+    {
+      "alertId": "bf-05",
+      "action": "alert",
+      "confidence": 0.65,
+      "reason": "Multi-account Login Failures"
+    },
+    {
+      "alertId": "bf-06",
+      "action": "alert",
+      "confidence": 0.65,
+      "reason": "Repeated Login Failures"
+    },
+    {
+      "alertId": "bf-07",
+      "action": "alert",
+      "confidence": 0.65,
+      "reason": "Repeated Login Failures"
+    },
+    {
+      "alertId": "bf-08",
+      "action": "alert",
+      "confidence": 0.65,
+      "reason": "Repeated Login Failures"
+    },
+    {
+      "alertId": "bf-09",
+      "action": "alert",
+      "confidence": 0.65,
+      "reason": "Multi-account Login Failures"
+    },
+    {
+      "alertId": "bf-10",
+      "action": "alert",
+      "confidence": 0.65,
+      "reason": "Repeated Login Failures"
+    },
+    {
+      "alertId": "bf-11",
+      "action": "alert",
+      "confidence": 0.65,
+      "reason": "Repeated Login Failures"
+    },
+    {
+      "alertId": "bf-12",
+      "action": "alert",
+      "confidence": 0.65,
+      "reason": "Repeated Login Failures"
+    },
+    {
+      "alertId": "bf-13",
+      "action": "alert",
+      "confidence": 0.65,
+      "reason": "Repeated Login Failures"
+    },
+    {
+      "alertId": "bf-14",
+      "action": "alert",
+      "confidence": 0.65,
+      "reason": "Repeated Login Failures"
+    },
+    {
+      "alertId": "bf-15",
+      "action": "alert",
+      "confidence": 0.65,
+      "reason": "Repeated Login Failures"
+    },
+    {
+      "alertId": "bf-16",
+      "action": "alert",
+      "confidence": 0.65,
+      "reason": "Repeated Login Failures"
+    },
+    {
+      "alertId": "bf-17",
+      "action": "alert",
+      "confidence": 0.65,
+      "reason": "Repeated Login Failures"
+    },
+    {
+      "alertId": "bf-18",
+      "action": "alert",
+      "confidence": 0.65,
+      "reason": "Repeated Login Failures"
+    },
+    {
+      "alertId": "bf-19",
+      "action": "alert",
+      "confidence": 0.65,
+      "reason": "Repeated Login Failures"
+    },
+    {
+      "alertId": "bf-20",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "No matching pattern"
+    },
+    {
+      "alertId": "bf-21",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "No matching pattern"
+    },
+    {
+      "alertId": "bf-22",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "No matching pattern"
+    },
+    {
+      "alertId": "bf-23",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "No matching pattern"
+    },
+    {
+      "alertId": "bf-24",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "No matching pattern"
+    },
+    {
+      "alertId": "bf-25",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "No matching pattern"
+    },
+    {
+      "alertId": "bf-26",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "No matching pattern"
+    },
+    {
+      "alertId": "bf-27",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "No matching pattern"
+    },
+    {
+      "alertId": "bf-28",
+      "action": "record",
+      "confidence": 0.1,
+      "reason": "No matching pattern"
+    }
+  ],
+  "counts": {
+    "block": 0,
+    "alert": 19,
+    "record": 9
+  }
+}
