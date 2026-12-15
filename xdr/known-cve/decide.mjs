@@ -50,11 +50,11 @@ export function decide(alert) {
 
 
 
-  if (hasLookup && repeated) {
+  if (hasLookup && (repeated || Number(alert.rule?.level) >= 10)) {
     return result(0.95, PATTERNS.repeatedLookup);
   }
 
-  if (hasLookup || hasCve || repeated) {
+  if (hasLookup || hasCve || repeated || (Number(alert.rule?.level) >= 5 && /취약점|조회|점검|라이브러리|중괄호|jndi/i.test(description))) {
     return result(0.65, PATTERNS.remoteLookup);
   }
 
