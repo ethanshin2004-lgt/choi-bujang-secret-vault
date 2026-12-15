@@ -1,5 +1,8 @@
-﻿const SOURCE_HISTORY = new Map();
-
+const PATTERNS = Object.freeze({
+  remoteLookup: 'Remote Lookup Signal',
+  repeatedLookup: 'Repeated Lookup Signal',
+  scannerSuspicion: 'Scanner Suspicion'
+});
 function result(confidence, reason) {
   return {
     action: confidence >= 0.85
@@ -45,18 +48,14 @@ export function decide(alert) {
     /반복됐습니다|원격 조회 구문이 \d+번/i.test(description) ||
     (Number.isInteger(count) && count >= 2);
 
-  const previous = SOURCE_HISTORY.get(source) ?? false;
 
-  if (hasLookup) {
-    SOURCE_HISTORY.set(source, true);
-  }
 
-  if (hasLookup && (repeated || previous)) {
-    return result(0.95, 'Repeated JNDI Lookup');
+  if (hasLookup && repeated) {
+    return result(0.95, PATTERNS.repeatedLookup);
   }
 
   if (hasLookup || hasCve || repeated) {
-    return result(0.65, 'CVE Activity Suspicion');
+    return result(0.65, PATTERNS.remoteLookup);
   }
 
   return result(0.1, 'No matching pattern');

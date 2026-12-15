@@ -1071,3 +1071,18 @@ npm run detect:test
 - Official XDR judge scores are not fully verified.
 - Production deployment status: Ready.
 - Validation commit: f06f4b0cafc91b1f65d911d09a76e0c5abe2bf28
+
+### XDR-03 Known CVE Validation
+
+- Total alerts: 24
+- Block candidates: 3
+- Alert: 7
+- Record: 14
+- Normal events: 8
+- False blocks: 0
+- Simulated response logs: 24
+- Actual enforcement: 0
+- ZTNA regression tests: 4/4 passed
+- Independent decision module without imports
+- Detection coverage remains incomplete.
+- Official judge result is not verified.
