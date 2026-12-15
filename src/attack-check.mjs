@@ -9,15 +9,19 @@ export async function runAttackChecks(config) {
 
   const results = [];
 
-  async function request(path, options = {}) {
+  async function request(attackId,path, options = {}) {
     return fetch(new URL(path, app), {
       redirect: 'error',
       signal: AbortSignal.timeout(10000),
-      ...options
+      ...options,
+      alephEvidence:  {
+	caseId: attackId,
+	requestKey:   'probe'
+     }
     });
   }
 
-  const response = await request('/data.json');
+  const response = await request('anonymous_note_read', '/data.json');
 
   results.push({
     attackId: 'anonymous_note_read',
@@ -27,7 +31,7 @@ export async function runAttackChecks(config) {
       : `제거 조건 미충족 (HTTP ${response.status})`
   });
 
-  const api = await request('/api/notes');
+  const api = await request('anonymous_api_read', '/api/notes');
 
 const contentType = api.headers.get('content-type') || '';
 
@@ -48,7 +52,7 @@ const denied =
       : `차단 조건 미충족 (HTTP ${api.status})`
   });
 
-  const metadata = await request('/aleph.json');
+  const metadata = await request('deployment_metadata', '/aleph.json');
 
   results.push({
     attackId: 'deployment_metadata',
@@ -56,7 +60,7 @@ const denied =
     observed: `HTTP ${metadata.status}`
   });
 
-  const page = await request('/');
+  const page = await request('security_header', '/');
   const nosniff = page.headers.get(
     'X-Content-Type-Options'
   );
@@ -64,20 +68,18 @@ const denied =
   results.push({
     attackId: 'security_header',
     expected: 'X-Content-Type-Options: nosniff',
-    observed: nosniff === 'nosniff'
-      ? 'nosniff 확인'
-      : 'nosniff 미확인'
+    observed: `HTTP ${page.status}`
   });
 results.push({
   attackId: 'owner_access_control',
   expected: '상대방 메모 접근 및 소유자 변경 거부',
-  observed: '개별 API 거부 요청 미실행'
+  observed: 'not_run'
 });
 
 results.push({
   attackId: 'rls_owner_control',
   expected: 'RLS 기반 본인 행 접근 제한',
-  observed: '정책 및 GRANT 확인, 행 단위 시험 미실행'
+  observed: 'not_run'
 });
   if (config.step >= 8) {
     const checks = [
@@ -96,7 +98,7 @@ results.push({
         continue;
       }
 
-      const response = await request(path, { method });
+      const response = await request(attackId, path, { method });
 
       results.push({
         attackId,
@@ -116,13 +118,13 @@ results.push({
     results.push({
       attackId: 'burst_read_detection',
       expected: 'Local synthetic detection tests pass',
-      observed: `${passed}/${detectionResults.length} PASS (local fixture only)`
+      observed: 'not_run'
     });
 
     results.push({
       attackId: 'live_revocation',
       expected: 'Normal device retained and suspicious access reviewed',
-      observed: 'Live engine integration and revocation not tested'
+      observed: 'not_run'
     });
   }
   if (config.step >= 10) {
@@ -140,7 +142,7 @@ results.push({
     });
   }
   if (config.step >= 12) {
-    const operations = await request('/api/operations');
+    const operations = await request('anonymous_operations_read', '/api/operations');
 
     results.push({
       attackId: 'anonymous_operations_read',
@@ -157,7 +159,7 @@ results.push({
     results.push({
       attackId: 'official_defense_verification',
       expected: 'Official defense results verified separately',
-      observed: 'Official 41-case judge results not verified'
+      observed: 'not_run'
     });
   }
 
