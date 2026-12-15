@@ -1,4 +1,4 @@
-﻿const PATTERNS = Object.freeze([
+const PATTERNS = Object.freeze([
   {
     id: 'repeated_login_failures',
     name: 'Repeated Login Failures',
@@ -46,6 +46,12 @@ export function decide(alert) {
   const pattern = (tags.includes('T1110.003') || /여러 계정|서로 다른 계정|계정 이름을 바꿔|계정\s*\d+개/.test(description))
     ? PATTERNS[1]
     : PATTERNS[0];
+
+  const level = Number(alert.rule?.level ?? 0);
+
+  if (level >= 10) {
+    return result(0.9, pattern.name);
+  }
 
   return result(0.65, pattern.name);
 }
