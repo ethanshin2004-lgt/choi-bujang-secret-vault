@@ -147,5 +147,35 @@ results.push({
         : 'FAIL or execution error'
     });
   }
+  if (config.step >= 12) {
+    const operations = await request('/api/operations');
+
+    results.push({
+      attackId: 'anonymous_operations_read',
+      expected: 'Unauthenticated operations access denied',
+      observed: `HTTP ${operations.status}`
+    });
+
+    const operationsTests = spawnSync(
+      process.execPath,
+      ['--test', 'test/operations.test.mjs'],
+      { encoding: 'utf8', timeout: 30000 }
+    );
+
+    results.push({
+      attackId: 'operations_summary_validation',
+      expected: 'Operations summary unit tests pass',
+      observed: operationsTests.status === 0
+        ? 'PASS (local unit tests only)'
+        : 'FAIL or execution error'
+    });
+
+    results.push({
+      attackId: 'official_defense_verification',
+      expected: 'Official defense results verified separately',
+      observed: 'Official 41-case judge results not verified'
+    });
+  }
+
   return results;
 }

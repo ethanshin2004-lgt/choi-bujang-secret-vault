@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="ko">
 <head>
   <meta charset="utf-8">
@@ -61,7 +61,65 @@ button {
 [hidden] {
   display: none !important;
 }
-  </style>
+  #operations-panel {
+  margin: 32px 0;
+  padding: 24px;
+  border: 1px solid #2dd4bf;
+  border-radius: 18px;
+  background: #111e2e;
+}
+
+.ops-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 18px 0;
+}
+
+.ops-card {
+  padding: 20px;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  background: #1a2a3d;
+}
+
+.ops-card span {
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.ops-card strong {
+  margin-top: 10px;
+  color: #5eead4;
+  font-size: 26px;
+  overflow-wrap: anywhere;
+}
+
+#ops-status {
+  font-size: 14px;
+  color: #fbbf24;
+}
+
+#ops-rule-list {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.ops-caption {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+@media (max-width: 480px) {
+  .ops-card {
+    padding: 12px;
+  }
+
+  .ops-card strong {
+    font-size: 20px;
+  }
+}
+</style>
 </head>
 <body>
   <main>
@@ -128,7 +186,67 @@ button {
 </section>
 
 <ul id="notes" aria-live="polite"><li>가상 자료를 불러오는 중입니다.</li></ul>
-  </main>
+  <section id="operations-panel" hidden>
+  <div class="eyebrow">SUPERNOVA · STEP 12</div>
+  <h2>탈환 작전실</h2>
+  <p>SECURITY OPERATIONS CENTER</p>
+
+  <div class="ops-grid">
+    <article class="ops-card">
+      <span>판정기 규칙</span>
+      <strong id="ops-rules">미확인</strong>
+    </article>
+
+    <article class="ops-card">
+      <span>탐지 사건</span>
+      <strong id="ops-detection">미확인</strong>
+    </article>
+
+    <article class="ops-card">
+      <span>권한 회수</span>
+      <strong id="ops-revocation">미확인</strong>
+    </article>
+
+    <article class="ops-card">
+      <span>복구 버전</span>
+      <strong id="ops-recovery">미확인</strong>
+    </article>
+  </div>
+
+  <h3>41종 총공세 검증 현황</h3>
+
+  <div class="ops-grid">
+    <article class="ops-card">
+      <span>공식 통과</span>
+      <strong id="ops-passed">미확인</strong>
+    </article>
+
+    <article class="ops-card">
+      <span>공식 실패</span>
+      <strong id="ops-failed">미확인</strong>
+    </article>
+
+    <article class="ops-card">
+      <span>결과 미확인</span>
+      <strong id="ops-unverified">미확인</strong>
+    </article>
+  </div>
+
+  <p id="ops-rule-list"></p>
+  <p id="ops-status" aria-live="polite">
+    서버 검증 결과를 조회해 주세요.
+  </p>
+
+  <button type="button" id="ops-refresh">
+    작전실 새로고침
+  </button>
+
+  <p class="ops-caption">
+    자체 점검과 공식 심판 결과는 구분합니다.
+    미검증 결과는 성공으로 표시하지 않습니다.
+  </p>
+</section>
+</main>
   <script src="/vendor/webauthn.js"></script>
   <script type="module">
 
@@ -149,7 +267,109 @@ button {
   const deviceButton = document.querySelector('#device-approval-btn');
   const deviceMessage = document.querySelector('#device-message');
 
-  let deviceProof = null;
+  const opsPanel = document.querySelector('#operations-panel');
+const opsStatus = document.querySelector('#ops-status');
+const opsRefresh = document.querySelector('#ops-refresh');
+
+function clearOperations() {
+  opsPanel.hidden = true;
+
+  for (const id of [
+    'ops-rules',
+    'ops-detection',
+    'ops-revocation',
+    'ops-recovery',
+    'ops-passed',
+    'ops-failed',
+    'ops-unverified'
+  ]) {
+    document.getElementById(id).textContent = '미확인';
+  }
+
+  document.querySelector('#ops-rule-list').textContent = '';
+  opsStatus.textContent = '서버 검증 결과를 조회해 주세요.';
+}
+
+async function loadOperations() {
+  if (!hasDeviceSession()) {
+    clearOperations();
+    return;
+  }
+
+  const session = currentSession;
+  const proof = deviceProof;
+  const revision = networkRevision;
+
+  opsPanel.hidden = false;
+  opsRefresh.disabled = true;
+  opsStatus.textContent = '서버 결과 확인 중...';
+
+  try {
+    const data = await requestNote('/api/operations');
+
+    if (
+      currentSession !== session ||
+      deviceProof !== proof ||
+      revision !== networkRevision ||
+      !hasDeviceSession()
+    ) return;
+
+    if (data.schema !== 'supernova.operations.v1') {
+      throw new Error('Invalid operations response');
+    }
+
+    const display = value => value == null
+      ? '미확인'
+      : String(value);
+
+    document.querySelector('#ops-rules').textContent =
+      display(data.policy.ruleCount);
+
+    document.querySelector('#ops-detection').textContent =
+      display(data.detection.eventCount);
+
+    document.querySelector('#ops-revocation').textContent =
+      display(data.revocation.completedCount);
+
+    document.querySelector('#ops-recovery').textContent =
+      display(data.recovery.version);
+
+    document.querySelector('#ops-passed').textContent =
+      display(data.officialDefense.passed);
+
+    document.querySelector('#ops-failed').textContent =
+      display(data.officialDefense.failed);
+
+    document.querySelector('#ops-unverified').textContent =
+      display(data.officialDefense.unverified);
+
+    document.querySelector('#ops-rule-list').textContent =
+      '판정 규칙: ' + data.policy.ruleIds.join(', ');
+
+    opsStatus.textContent =
+      '서버 요약 조회 완료: ' +
+      new Date(data.generatedAt).toLocaleString('ko-KR') +
+      ' / 운영 사건 및 공식 판정은 별도 검증 필요';
+
+  } catch {
+    if (
+      currentSession === session &&
+      deviceProof === proof &&
+      revision === networkRevision &&
+      hasDeviceSession()
+    ) {
+      clearOperations();
+      opsPanel.hidden = false;
+      opsStatus.textContent = '서버 요약 조회 실패';
+    }
+  } finally {
+    opsRefresh.disabled = false;
+  }
+}
+
+opsRefresh.addEventListener('click', loadOperations);
+
+let deviceProof = null;
   let deviceExpiresAt = null;
   let deviceExpiryTimer = null;
   let deciveExpiryTimer = null;
@@ -203,6 +423,7 @@ const revision = networkRevision;
   }
 
   function clearDeviceSession() {
+    clearOperations();
     deviceProof = null;
     deviceExpiresAt = null;
 
@@ -365,6 +586,7 @@ const revision = networkRevision;
           status.textContent = '로그인 및 기기 인증 완료';
           list.hidden = false;
           editor.hidden = false;
+           await loadOperations();
           await loadNotes(session);
         }
 
